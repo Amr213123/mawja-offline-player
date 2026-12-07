@@ -1,0 +1,2141 @@
+/* app.js — موجة | Mawja
+   تطبيق مشغّل وسائط يعمل بدون إنترنت. كل البيانات على الجهاز (IndexedDB). */
+
+import * as db from './db.js';
+import { t, setLang, getLang, applyStaticI18n, fmtDuration, fmtSize, fmtCountdown } from './i18n.js';
+import { Player, kindOf, extOf, gradientFor } from './player.js';
+
+/* ---------------- state ---------------- */
+
+const S = {
+  view: 'library',
+  tracks: [],
+  folders: [],
+  playlists: [],
+  settings: { theme: 'light', lang: 'ar', pin: null, sort: 'name', sortDir: 1 },
+  search: '',
+  folderFilter: 'all',
+  filesFolder: null,
+  openPlaylistId: null,
+  downloads: [],
+  installPrompt: null,
+  installed: false,
+  importing: false,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+const els = {};
+
+/* ---------------- icons ---------------- */
+
+const ICONS = {
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.2c0-.8.9-1.3 1.6-.9l9 6.1c.6.4.6 1.3 0 1.7l-9 6.1c-.7.4-1.6-.1-1.6-.9V5.2Z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M6 5.5c0-.7.8-1.2 1.4-.8l7.6 5.4c.5.4.5 1.2 0 1.6L7.4 17c-.6.4-1.4 0-1.4-.8V5.5ZM17 4.5h2.2v15H17z"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M18 5.5c0-.7-.8-1.2-1.4-.8L9 10.1c-.5.4-.5 1.2 0 1.6l7.6 5.3c.6.4 1.4 0 1.4-.8V5.5ZM4.8 4.5H7v15H4.8z"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.5 0 1 .24 1.33.65l.86 1.1c.13.16.33.25.54.25h7.07A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/></svg>',
+  music: '<svg viewBox="0 0 24 24"><path d="M9 18.5a2.75 2.75 0 1 1-1.5-2.45V6.4c0-.5.34-.93.83-1.04l8-1.8c.7-.16 1.37.38 1.37 1.1v10.2a2.75 2.75 0 1 1-1.5-2.45V6.9l-5.7 1.28v10.3Z"/></svg>',
+  video: '<svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Zm14.2 2.6 2.3-1.6c.6-.4 1.5 0 1.5.8v6.4c0 .8-.9 1.2-1.5.8l-2.3-1.6V9.6Z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M11 4.5h2v6.5h6.5v2H13v6.5h-2V13H4.5v-2H11V4.5Z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M9 3.5h6l.6 1.5H20v2H4V5h4.4L9 3.5ZM6 8h12l-.8 11.2c-.06.9-.8 1.6-1.7 1.6H8.5c-.9 0-1.64-.7-1.7-1.6L6 8Z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 16.9 15.6 5.3l3.1 3.1L7.1 20H4v-3.1ZM17 3.9l1.4-1.4a1.6 1.6 0 0 1 2.3 0l.8.8a1.6 1.6 0 0 1 0 2.3L20.1 7 17 3.9Z"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10.6 13.4a4 4 0 0 1 0-5.7l2.8-2.8a4 4 0 1 1 5.7 5.7l-1.4 1.4-1.4-1.4 1.4-1.4a2 2 0 1 0-2.9-2.9l-2.8 2.8a2 2 0 0 0 0 2.9l-1.4 1.4Zm2.8-2.8a4 4 0 0 1 0 5.7l-2.8 2.8a4 4 0 1 1-5.7-5.7l1.4-1.4 1.4 1.4-1.4 1.4a2 2 0 1 0 2.9 2.9l2.8-2.8a2 2 0 0 0 0-2.9l1.4-1.4Z"/></svg>',
+  upload: '<svg viewBox="0 0 24 24"><path d="M12 3 6.5 8.5 8 10l3-3v9h2V7l3 3 1.5-1.5L12 3ZM5 18v2h14v-2H5Z"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24"><path d="M16.5 4 21 8.5 16.5 13l-1.4-1.4 2-2.1H15c-1 0-1.6.4-2.4 1.4l-1 1.2-1.3-1.6.9-1.1C12.3 7.1 13.3 6.5 15 6.5h2.1l-2-2.1L16.5 4ZM3 6.5h3.6c1.7 0 2.7.6 3.8 2l4.1 5c.8 1 1.4 1.4 2.4 1.4h2.1l-2-2.1 1.4-1.4L21 16l-4.5 4.5-1.4-1.4 2-2.1H17c-1.7 0-2.7-.6-3.8-2l-4.1-5C8.3 8.9 7.7 8.5 6.6 8.5H3v-2ZM3 15.5h3.6c.7 0 1.2.1 1.7.5l1.2 1.4 1.3-1.6-1-1.2c-.9-1-1.9-1.1-3.2-1.1H3v2Z"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24"><path d="M7 5h10a4 4 0 0 1 4 4v1h-2V9a2 2 0 0 0-2-2H7V4.5L3.5 7.5 7 10.5V5Zm10 14H7a4 4 0 0 1-4-4v-1h2v1a2 2 0 0 0 2 2h10v2.5l3.5-3-3.5-3V19Z"/></svg>',
+  repeat1: '<svg viewBox="0 0 24 24"><path d="M7 5h10a4 4 0 0 1 4 4v1h-2V9a2 2 0 0 0-2-2H7V4.5L3.5 7.5 7 10.5V5Zm10 14H7a4 4 0 0 1-4-4v-1h2v1a2 2 0 0 0 2 2h10v2.5l3.5-3-3.5-3V19Z"/><text x="10.2" y="15.6" font-size="8" font-weight="700" fill="currentColor" stroke="none">1</text></svg>',
+  queue: '<svg viewBox="0 0 24 24"><path d="M4 5.5h11v2H4v-2Zm0 5h11v2H4v-2Zm0 5h7v2H4v-2ZM17.5 9.5 21 12l-3.5 2.5v-5Z"/></svg>',
+  timer: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 4v4.3l3 1.7-1 1.7-4-2.3V8h2Z"/></svg>',
+  speed: '<svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 1 7.5 13.9l-1.6-1.1A7 7 0 1 0 5 16.8l-1.6 1.1A9 9 0 0 1 12 4Zm4.3 4.1 1.4 1.4-4.2 4.2a2 2 0 1 1-1.4-1.4l4.2-4.2Z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.9 13.4A4.4 4.4 0 0 1 12 7.5a4.4 4.4 0 0 1 7.1 5.9L12 20.3Z"/></svg>',
+  heartOn: '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.9 13.4A4.4 4.4 0 0 1 12 7.5a4.4 4.4 0 0 1 7.1 5.9L12 20.3Z"/></svg>',
+  chevronDown: '<svg viewBox="0 0 24 24"><path d="M12 15.5 5.5 9 7 7.5l5 5 5-5L18.5 9 12 15.5Z"/></svg>',
+  chevronStart: '<svg viewBox="0 0 24 24"><path d="M15.5 5 9 11.5l6.5 6.5 1.4-1.4-5-5.1 5-5.1L15.5 5Z"/></svg>',
+  chevronEnd: '<svg viewBox="0 0 24 24"><path d="M8.5 5 15 11.5 8.5 18l-1.4-1.4 5-5.1-5-5.1L8.5 5Z"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.1-3.1 1.4 1.4L12 17 6.5 11.5l1.4-1.4L11 13.2V3ZM5 19h14v2H5v-2Z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.5 8 19.1 6.6 9.6 16.2Z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><path d="M12 2.5a4.5 4.5 0 0 0-4.5 4.5V10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1.5V7A4.5 4.5 0 0 0 12 2.5Zm-2.5 4.5a2.5 2.5 0 0 1 5 0V10h-5V7Z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm6.9 8h-3a13 13 0 0 0-1.6-5.5A7 7 0 0 1 18.9 11ZM12 5.2c.9 1.3 1.7 3.3 1.8 5.8h-3.6c.1-2.5.9-4.5 1.8-5.8ZM5.1 11a7 7 0 0 1 4.6-5.5A13 13 0 0 0 8.1 11h-3Zm0 2h3c.1 2.2.6 4 1.6 5.5A7 7 0 0 1 5.1 13Zm5 0h3.8c-.1 2.5-.9 4.5-1.9 5.8-.9-1.3-1.7-3.3-1.9-5.8Zm4.2 5.5c1-1.5 1.5-3.3 1.6-5.5h3a7 7 0 0 1-4.6 5.5Z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><path d="M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM11 1.5h2v3h-2v-3Zm0 18h2v3h-2v-3Zm8.5-8.5v2h3v-2h-3Zm-18 0v2h3v-2h-3Zm14.6-6.1 1.4 1.4 2.1-2.1-1.4-1.4-2.1 2.1ZM4.4 18.2l1.4 1.4 2.1-2.1-1.4-1.4-2.1 2.1Zm13.3 1.4 1.4-1.4-2.1-2.1-1.4 1.4 2.1 2.1ZM4.4 5.8l2.1 2.1 1.4-1.4-2.1-2.1-1.4 1.4Z"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm1 14h-2v-6h2v6Zm0-8h-2v-2h2v2Z"/></svg>',
+  storage: '<svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3H4V6Zm0 6h16v3H4v-3Zm0 6h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2Z"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/></svg>',
+  arrowUp: '<svg viewBox="0 0 24 24"><path d="M12 4 5.5 10.5 7 12l4-4v12h2V8l4 4 1.5-1.5L12 4Z"/></svg>',
+  arrowDown: '<svg viewBox="0 0 24 24"><path d="M12 20 18.5 13.5 17 12l-4 4V4h-2v12l-4-4-1.5 1.5L12 20Z"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M4 5.5h16v2H4v-2Zm0 5.5h16v2H4v-2Zm0 5.5h16v2H4v-2Z"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.7 13.4l4.2 4.2 1.4-1.4-4.2-4.2A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>',
+  move: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.5 0 1 .24 1.33.65l.86 1.1c.13.16.33.25.54.25h7.07A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/></svg>',
+  install: '<svg viewBox="0 0 24 24"><path d="M11 3h2v8.2l2.6-2.6 1.4 1.4-5 5-5-5 1.4-1.4L11 11.2V3ZM5 17h14v2H5v-2Z"/></svg>',
+  wave: '<svg viewBox="0 0 24 24"><path d="M3 12h2v0h-2Zm4-4h2v8H7v-8Zm4-3h2v14h-2V5Zm4 4h2v6h-2V9Zm4 2h2v2h-2v-2Z"/></svg>',
+};
+
+const icon = (name) => ICONS[name] || '';
+
+/* ---------------- helpers ---------------- */
+
+function esc(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toast(message, kind = 'info', ms = 2600) {
+  const wrap = els.toastWrap;
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .2s';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 220);
+  }, ms);
+}
+
+/* ---------------- modals ---------------- */
+
+function closeOverlay() {
+  els.overlayRoot.innerHTML = '';
+  els.overlayRoot.dataset.open = '';
+}
+
+function openSheet(html, { onMount, dismissable = true } = {}) {
+  els.overlayRoot.innerHTML = `<div class="overlay" data-overlay="1"><div class="sheet" role="dialog">${html}</div></div>`;
+  const overlay = els.overlayRoot.querySelector('.overlay');
+  if (dismissable) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeOverlay();
+    });
+  }
+  const sheet = els.overlayRoot.querySelector('.sheet');
+  if (onMount) onMount(sheet);
+  return sheet;
+}
+
+function openPrompt({ title, label, value = '', placeholder = '', confirmText, onConfirm, type = 'text' }) {
+  const sheet = openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(title)}</div>
+     ${label ? `<label class="row-sub" style="display:block;margin-bottom:8px">${esc(label)}</label>` : ''}
+     <input class="text-input" id="promptInput" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" inputmode="${type === 'number' ? 'numeric' : 'text'}" />
+     <div class="sheet-actions">
+       <button class="btn" data-act="cancel">${esc(t('cancel'))}</button>
+       <button class="btn primary" data-act="ok">${esc(confirmText || t('save'))}</button>
+     </div>`,
+    {
+      onMount(sheet) {
+        const input = sheet.querySelector('#promptInput');
+        setTimeout(() => input.focus(), 60);
+        const submit = () => {
+          const v = input.value.trim();
+          if (!v) return;
+          closeOverlay();
+          onConfirm(v);
+        };
+        sheet.querySelector('[data-act="ok"]').addEventListener('click', submit);
+        sheet.querySelector('[data-act="cancel"]').addEventListener('click', closeOverlay);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submit();
+        });
+      },
+    }
+  );
+  return sheet;
+}
+
+function openConfirm({ title, body, confirmText, danger = false, onConfirm }) {
+  return openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(title)}</div>
+     <p class="sheet-text">${esc(body)}</p>
+     <div class="sheet-actions">
+       <button class="btn" data-act="cancel">${esc(t('cancel'))}</button>
+       <button class="btn ${danger ? 'danger' : 'primary'}" data-act="ok">${esc(confirmText || t('ok'))}</button>
+     </div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelector('[data-act="cancel"]').addEventListener('click', closeOverlay);
+        sheet.querySelector('[data-act="ok"]').addEventListener('click', () => {
+          closeOverlay();
+          onConfirm();
+        });
+      },
+    }
+  );
+}
+
+function openMenu(title, items) {
+  const rows = items
+    .map(
+      (it, i) =>
+        `<button class="menu-item ${it.danger ? 'danger' : ''}" data-mi="${i}">${icon(it.icon || 'chevronEnd')}<span>${esc(it.label)}</span></button>`
+    )
+    .join('');
+  return openSheet(
+    `<div class="sheet-grip"></div><div class="sheet-title">${esc(title)}</div><div class="menu-list">${rows}</div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelectorAll('[data-mi]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = items[Number(btn.dataset.mi)];
+            closeOverlay();
+            setTimeout(() => item.onSelect && item.onSelect(), 30);
+          });
+        });
+      },
+    }
+  );
+}
+
+/* ---------------- theme + language ---------------- */
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1017' : '#f4f5f8');
+}
+
+async function setTheme(theme) {
+  S.settings.theme = theme;
+  applyTheme(theme);
+  await db.settings.set('theme', theme);
+  renderCurrentView();
+}
+
+async function setLanguage(lang) {
+  S.settings.lang = lang;
+  setLang(lang);
+  await db.settings.set('lang', lang);
+  applyStaticI18n();
+  renderNowPlayingSkeleton();
+  renderCurrentView();
+  updateNowPlaying(player.state());
+  renderTabbar();
+}
+
+function renderTabbar() {
+  $$('#tabbar .tab').forEach((tab) => {
+    const name = tab.dataset.tab;
+    const map = { library: ['library', 'files', 'playlist'], downloads: ['downloads'], settings: ['settings'] };
+    tab.classList.toggle('active', (map[name] || [name]).includes(S.view));
+  });
+}
+
+/* ---------------- routing ---------------- */
+
+function setView(view, opts = {}) {
+  S.view = view;
+  if (opts.playlistId !== undefined) S.openPlaylistId = opts.playlistId;
+  $$('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === view));
+  renderTabbar();
+  renderCurrentView();
+  window.scrollTo({ top: 0 });
+}
+
+function renderCurrentView() {
+  switch (S.view) {
+    case 'library':
+      renderLibrary();
+      break;
+    case 'playlists':
+      renderPlaylists();
+      break;
+    case 'playlist':
+      renderPlaylistDetail();
+      break;
+    case 'files':
+      renderFiles();
+      break;
+    case 'downloads':
+      renderDownloads();
+      break;
+    case 'settings':
+      renderSettings();
+      break;
+    default:
+      break;
+  }
+}
+
+/* ---------------- data helpers ---------------- */
+
+async function reloadData() {
+  const [tracks, folders, playlists] = await Promise.all([db.tracks.all(), db.folders.all(), db.playlists.all()]);
+  S.tracks = tracks.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  S.folders = folders.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  S.playlists = playlists.sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+function folderById(id) {
+  return S.folders.find((f) => f.id === id) || null;
+}
+
+function folderPath(id) {
+  const out = [];
+  let cur = folderById(id);
+  let guard = 0;
+  while (cur && guard++ < 20) {
+    out.unshift(cur);
+    cur = cur.parentId ? folderById(cur.parentId) : null;
+  }
+  return out;
+}
+
+function folderLabel(id) {
+  if (!id) return t('root');
+  const p = folderPath(id);
+  return p.map((f) => f.name).join(' / ');
+}
+
+function descendantFolderIds(id) {
+  const ids = [id];
+  const walk = (parent) => {
+    S.folders.filter((f) => f.parentId === parent).forEach((f) => {
+      ids.push(f.id);
+      walk(f.id);
+    });
+  };
+  walk(id);
+  return ids;
+}
+
+function trackKindIcon(track) {
+  return track.kind === 'video' ? 'video' : 'music';
+}
+
+function prettyName(fileName) {
+  return fileName.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim();
+}
+
+function sortList(list, key, dir = 1) {
+  const cmp = {
+    name: (a, b) => a.name.localeCompare(b.name, 'ar'),
+    date: (a, b) => (b.addedAt || 0) - (a.addedAt || 0),
+    size: (a, b) => (b.size || 0) - (a.size || 0),
+    type: (a, b) => (a.kind || '').localeCompare(b.kind || '') || (a.ext || '').localeCompare(b.ext || ''),
+  }[key] || ((a, b) => a.name.localeCompare(b.name, 'ar'));
+  const out = list.slice().sort(cmp);
+  return dir === -1 ? out.reverse() : out;
+}
+
+function visibleTracks() {
+  let list = S.tracks;
+  if (S.folderFilter !== 'all') {
+    const ids = descendantFolderIds(S.folderFilter);
+    list = list.filter((tr) => ids.includes(tr.folderId));
+  }
+  const q = S.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter((tr) => tr.name.toLowerCase().includes(q) || (tr.fileName || '').toLowerCase().includes(q));
+  }
+  return sortList(list, S.settings.sort, S.settings.sortDir);
+}
+
+function totalDuration(list) {
+  return list.reduce((sum, tr) => sum + (tr.duration || 0), 0);
+}
+
+function totalSize(list) {
+  return list.reduce((sum, tr) => sum + (tr.size || 0), 0);
+}
+
+async function storageInfo() {
+  let usage = 0;
+  let quota = 0;
+  try {
+    const est = await navigator.storage.estimate();
+    usage = est.usage || 0;
+    quota = est.quota || 0;
+  } catch (e) {}
+  return { usage, quota, library: totalSize(S.tracks) };
+}
+
+/* ---------------- boot ---------------- */
+
+async function boot() {
+  els.views = $('#views');
+  els.miniPlayer = $('#miniPlayer');
+  els.miniArt = $('#miniArt');
+  els.miniTitle = $('#miniTitle');
+  els.miniSub = $('#miniSub');
+  els.miniToggle = $('#miniToggle');
+  els.miniProgress = $('#miniProgress');
+  els.nowPlaying = $('#nowPlaying');
+  els.overlayRoot = $('#overlayRoot');
+  els.toastWrap = $('#toastWrap');
+  els.importPanel = $('#importPanel');
+  els.importLabel = $('#importLabel');
+  els.importCount = $('#importCount');
+  els.importBar = $('#importBar');
+  els.dropOverlay = $('#dropOverlay');
+  els.lockScreen = $('#lockScreen');
+  els.filePicker = $('#filePicker');
+  els.folderPicker = $('#folderPicker');
+  els.audioEl = $('#audioEl');
+  els.videoEl = $('#videoEl');
+
+  const saved = await db.settings.all();
+  S.settings = {
+    theme: saved.theme || 'light',
+    lang: saved.lang || 'ar',
+    pin: saved.pin || null,
+    sort: saved.sort || 'name',
+    sortDir: saved.sortDir || 1,
+  };
+  S.downloads = Array.isArray(saved.downloads) ? saved.downloads : [];
+
+  setLang(S.settings.lang);
+  applyTheme(S.settings.theme);
+  applyStaticI18n();
+  await reloadData();
+
+  player = new Player({
+    onState: (st) => updateNowPlaying(st),
+    onTrack: () => renderCurrentView(),
+    onQueue: () => {},
+    onToast: (msg, kind) => toast(msg, kind),
+  });
+  renderNowPlayingSkeleton();
+  bindEvents();
+  S.storage = await storageInfo();
+  setView('library');
+  renderTabbar();
+  if (S.settings.pin) showLockScreen();
+  registerServiceWorker();
+  window.__mawjaReady = true;
+}
+
+/* ---------------- render: shared pieces ---------------- */
+
+function storageHTML(compact = false) {
+  const st = S.storage;
+  const used = st ? st.library : totalSize(S.tracks);
+  const quota = st ? st.quota : 0;
+  const origin = st ? st.usage : 0;
+  const pct = quota ? Math.min(100, Math.round((origin / quota) * 100)) : 0;
+  return `<div class="card card-pad">
+    <div class="card-title">${icon('storage')}<span>${esc(t('storage_used'))}</span></div>
+    <div class="storage-line"><span class="storage-num">${esc(fmtSize(used))}</span>
+      <span>${quota ? `${esc(t('storage_of'))} ${esc(fmtSize(quota))} · ${esc(t('storage_free'))} ${esc(fmtSize(Math.max(0, quota - origin)))}` : ''}</span></div>
+    <div class="storage-bar"><span style="width:${pct}%"></span></div>
+    <div class="storage-line"><span>${esc(t('storage_library'))}</span><span>${quota ? pct + '%' : ''}</span></div>
+    ${compact ? '' : `<p class="row-sub" style="margin-top:10px">${esc(t('storage_hint'))}</p>
+    <button class="btn sm soft" style="margin-top:12px" data-action="persist-storage">${icon('lock')}<span>${esc(t('persist_storage'))}</span></button>`}
+  </div>`;
+}
+
+function trackMeta(track) {
+  const parts = [];
+  if (track.folderId) parts.push(folderLabel(track.folderId));
+  if (track.kind === 'video') parts.push(t('video'));
+  if (track.duration) parts.push(fmtDuration(track.duration));
+  if (track.size) parts.push(fmtSize(track.size));
+  return parts.join(' · ');
+}
+
+function trackRowHTML(track, { queueIndex = -1, playlistMode = false } = {}) {
+  const cur = player.currentTrack;
+  const isPlaying = cur && cur.id === track.id;
+  const [c1, c2] = gradientFor(track);
+  const letter = esc((track.name || '?').trim().charAt(0));
+  const playingArt = `<span class="eq"><span></span><span></span><span></span><span></span></span>`;
+  const artInner = isPlaying
+    ? playingArt
+    : `<span class="art-icon">${icon(trackKindIcon(track))}</span>`;
+  return `<div class="track-row ${isPlaying ? 'playing' : ''}" data-action="play-track" data-id="${track.id}" ${
+    playlistMode ? 'data-playlist="1"' : ''
+  } data-queue-index="${queueIndex}">
+    <span class="art ${isPlaying ? 'playing' : ''}" style="--c1:${c1};--c2:${c2}">${letter}${artInner}</span>
+    <span class="track-main">
+      <span class="track-name">${esc(track.name)}</span>
+      <span class="track-meta">${esc(trackMeta(track))}</span>
+    </span>
+    ${track.status === 'missing' ? `<span class="track-badge warn">${esc(t('missing_blob'))}</span>` : ''}
+    <button class="row-menu" data-action="${playlistMode ? 'playlist-track-menu' : 'track-menu'}" data-id="${track.id}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
+  </div>`;
+}
+
+function emptyHTML({ title, body, actions = '' }) {
+  return `<div class="empty">
+    <div class="empty-art">${icon('wave')}</div>
+    <h3>${esc(title)}</h3>
+    <p>${esc(body)}</p>
+    ${actions ? `<div class="btn-row">${actions}</div>` : ''}
+  </div>`;
+}
+
+/* ---------------- render: library ---------------- */
+
+function renderLibrary() {
+  const el = $('#view-library');
+  const list = visibleTracks();
+  const chips = [{ id: 'all', label: t('all_files') }, ...S.folders.map((f) => ({ id: f.id, label: folderLabel(f.id) }))];
+  const chipsHTML = chips
+    .map(
+      (c) =>
+        `<button class="chip ${S.folderFilter === c.id ? 'active' : ''}" data-action="filter-folder" data-id="${c.id}">${esc(c.label)}</button>`
+    )
+    .join('');
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">${esc(t('lib_title'))}</h1>
+        <p class="page-sub">${esc(t('count_tracks', S.tracks.length))} · ${esc(fmtSize(totalSize(S.tracks)))}</p>
+      </div>
+      <div class="page-actions">
+        <button class="icon-btn" data-action="tab" data-tab="files" aria-label="${esc(t('files_title'))}" title="${esc(t('files_title'))}">${icon('folder')}</button>
+        <button class="icon-btn" data-action="open-url" aria-label="${esc(t('add_from_url'))}" title="${esc(t('add_from_url'))}">${icon('link')}</button>
+        <button class="icon-btn accent" data-action="import-files" aria-label="${esc(t('import_files'))}" title="${esc(t('import_files'))}">${icon('upload')}</button>
+      </div>
+    </div>
+    <div class="search-wrap">${icon('search')}<input id="searchInput" class="search-input" type="search" placeholder="${esc(t('search_placeholder'))}" value="${esc(S.search)}" /></div>
+    ${S.folders.length ? `<div class="chips">${chipsHTML}</div>` : ''}
+    <div class="toolbar"><span class="section-title" style="margin:6px 2px 0">${esc(t('tab_playlists'))}</span><button class="btn sm soft" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button></div>
+    ${S.playlists.length ? `<div class="pl-strip">${S.playlists.map((p, i) => { const [c1, c2] = PL_COLORS[i % PL_COLORS.length]; return `<div class="pl-card" data-action="open-playlist" data-id="${p.id}" style="--c1:${c1};--c2:${c2}"><div class="pl-cover" style="height:58px">${icon('list')}</div><div class="pl-name">${esc(p.name)}</div><div class="pl-sub">${esc(t('playlist_count', (p.trackIds || []).length))}</div></div>`; }).join('')}</div>` : ''}
+    <div class="toolbar">
+      <span class="toolbar-label">${esc(t('count_tracks', list.length))}</span>
+      <select class="sort-select" id="sortSelect" aria-label="${esc(t('sort_by'))}">
+        <option value="name" ${S.settings.sort === 'name' ? 'selected' : ''}>${esc(t('sort_name'))}</option>
+        <option value="date" ${S.settings.sort === 'date' ? 'selected' : ''}>${esc(t('sort_date'))}</option>
+        <option value="type" ${S.settings.sort === 'type' ? 'selected' : ''}>${esc(t('sort_type'))}</option>
+        <option value="size" ${S.settings.sort === 'size' ? 'selected' : ''}>${esc(t('sort_size'))}</option>
+      </select>
+    </div>
+    ${list.length ? `<div class="track-list">${list.map((tr) => trackRowHTML(tr)).join('')}</div>` : S.tracks.length ? emptyHTML({ title: t('no_results'), body: t('search_placeholder') }) : emptyHTML({ title: t('no_tracks_title'), body: t('no_tracks_body'), actions: `<button class="btn primary" data-action="import-files">${icon('upload')}<span>${esc(t('import_files'))}</span></button><button class="btn" data-action="import-folder">${icon('folder')}<span>${esc(t('import_folder'))}</span></button>` })}
+    <div class="footer-note">${esc(t('offline_ready'))} · ${esc(t('wake_lock_hint'))}</div>
+  `;
+
+  const search = el.querySelector('#searchInput');
+  if (search) {
+    search.addEventListener('input', () => {
+      S.search = search.value;
+      const pos = search.selectionStart;
+      renderLibrary();
+      const next = $('#searchInput');
+      if (next) {
+        next.focus();
+        next.setSelectionRange(pos, pos);
+      }
+    });
+  }
+  const sortSel = el.querySelector('#sortSelect');
+  if (sortSel)
+    sortSel.addEventListener('change', async () => {
+      S.settings.sort = sortSel.value;
+      S.settings.sortDir = 1;
+      await db.settings.set('sort', sortSel.value);
+      renderCurrentView();
+    });
+}
+
+/* ---------------- render: playlists ---------------- */
+
+const PL_COLORS = [
+  ['#6366f1', '#8b5cf6'],
+  ['#0ea5e9', '#22d3ee'],
+  ['#f59e0b', '#f97316'],
+  ['#ec4899', '#f43f5e'],
+  ['#10b981', '#14b8a6'],
+];
+
+function renderPlaylists() {
+  const el = $('#view-playlists');
+  const cards = S.playlists
+    .map((p, i) => {
+      const [c1, c2] = PL_COLORS[i % PL_COLORS.length];
+      const count = (p.trackIds || []).length;
+      return `<div class="pl-card" data-action="open-playlist" data-id="${p.id}" style="--c1:${c1};--c2:${c2}">
+        <div class="pl-cover">${icon('list')}</div>
+        <div class="pl-name">${esc(p.name)}</div>
+        <div class="pl-sub">${esc(t('playlist_count', count))}</div>
+      </div>`;
+    })
+    .join('');
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div><h1 class="page-title">${esc(t('playlists_title'))}</h1><p class="page-sub">${esc(t('playlists_sub'))}</p></div>
+      <div class="page-actions"><button class="icon-btn accent" data-action="new-playlist" aria-label="${esc(t('new_playlist'))}">${icon('plus')}</button></div>
+    </div>
+    ${S.playlists.length ? `<div class="pl-grid">${cards}</div>` : emptyHTML({ title: t('playlists_title'), body: t('playlist_empty_body'), actions: `<button class="btn primary" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button>` })}
+  `;
+}
+
+function renderPlaylistDetail() {
+  const el = $('#view-playlist');
+  const pl = S.playlists.find((p) => p.id === S.openPlaylistId);
+  if (!pl) {
+    setView('playlists');
+    return;
+  }
+  const ids = pl.trackIds || [];
+  const list = ids.map((id) => S.tracks.find((tr) => tr.id === id)).filter(Boolean);
+  el.innerHTML = `
+    <div class="page-head">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="icon-btn ghost" data-action="tab" data-tab="playlists" aria-label="${esc(t('tab_playlists'))}">${icon('chevronStart')}</button>
+        <div><h1 class="page-title" style="font-size:23px">${esc(pl.name)}</h1><p class="page-sub">${esc(t('playlist_count', list.length))}</p></div>
+      </div>
+      <div class="page-actions">
+        <button class="icon-btn" data-action="playlist-menu" data-id="${pl.id}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
+        <button class="icon-btn accent" data-action="play-playlist" data-id="${pl.id}" aria-label="${esc(t('play_all'))}">${icon('play')}</button>
+      </div>
+    </div>
+    ${list.length ? `<div class="track-list">${list.map((tr, i) => trackRowHTML(tr, { playlistMode: true, queueIndex: i })).join('')}</div>` : emptyHTML({ title: t('playlist_empty'), body: t('playlist_empty_body') })}
+  `;
+}
+
+/* ---------------- render: files ---------------- */
+
+function renderFiles() {
+  const el = $('#view-files');
+  const cur = S.filesFolder;
+  const subFolders = S.folders.filter((f) => (f.parentId || null) === (cur || null));
+  const files = sortList(
+    S.tracks.filter((tr) => (tr.folderId || null) === (cur || null)),
+    S.settings.sort,
+    S.settings.sortDir
+  );
+  const path = cur ? folderPath(cur) : [];
+  const crumbs = [
+    `<button class="crumb ${path.length ? '' : 'current'}" data-action="open-folder" data-id="">${esc(t('root'))}</button>`,
+    ...path.map(
+      (f, i) =>
+        `<span class="crumb-sep">${getLang() === 'ar' ? '‹' : '›'}</span><button class="crumb ${i === path.length - 1 ? 'current' : ''}" data-action="open-folder" data-id="${f.id}">${esc(f.name)}</button>`
+    ),
+  ].join('');
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div><h1 class="page-title">${esc(t('files_title'))}</h1><p class="page-sub">${esc(t('files_sub'))}</p></div>
+      <div class="page-actions">
+        <button class="icon-btn" data-action="new-folder" aria-label="${esc(t('new_folder'))}">${icon('folder')}</button>
+        <button class="icon-btn accent" data-action="import-here" aria-label="${esc(t('import_here'))}">${icon('upload')}</button>
+      </div>
+    </div>
+    ${storageHTML()}
+    <div style="height:14px"></div>
+    <div class="crumbs">${crumbs}</div>
+    <div class="toolbar">
+      <span class="toolbar-label">${esc(t('items'))}: ${subFolders.length + files.length}</span>
+      <select class="sort-select" id="fileSort" aria-label="${esc(t('sort_by'))}">
+        <option value="name" ${S.settings.sort === 'name' ? 'selected' : ''}>${esc(t('sort_name'))}</option>
+        <option value="date" ${S.settings.sort === 'date' ? 'selected' : ''}>${esc(t('sort_date'))}</option>
+        <option value="type" ${S.settings.sort === 'type' ? 'selected' : ''}>${esc(t('sort_type'))}</option>
+        <option value="size" ${S.settings.sort === 'size' ? 'selected' : ''}>${esc(t('sort_size'))}</option>
+      </select>
+    </div>
+    <div class="track-list">
+      ${subFolders
+        .map(
+          (f) => `<div class="folder-row" data-action="open-folder" data-id="${f.id}">
+            <span class="folder-icon">${icon('folder')}</span>
+            <span class="track-main"><span class="folder-name">${esc(f.name)}</span>
+              <span class="folder-sub">${esc(t('playlist_count', S.tracks.filter((tr) => tr.folderId === f.id).length))}</span></span>
+            <button class="row-menu" data-action="folder-menu" data-id="${f.id}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
+          </div>`
+        )
+        .join('')}
+      ${files.map((tr) => trackRowHTML(tr)).join('')}
+    </div>
+    ${!subFolders.length && !files.length ? emptyHTML({ title: t('empty_folder'), body: t('files_sub'), actions: `<button class="btn primary" data-action="import-here">${icon('upload')}<span>${esc(t('import_here'))}</span></button><button class="btn" data-action="new-folder">${icon('folder')}<span>${esc(t('new_folder'))}</span></button>` }) : ''}
+  `;
+
+  const sortSel = el.querySelector('#fileSort');
+  if (sortSel)
+    sortSel.addEventListener('change', async () => {
+      S.settings.sort = sortSel.value;
+      await db.settings.set('sort', sortSel.value);
+      renderFiles();
+    });
+}
+
+/* ---------------- render: downloads ---------------- */
+
+function dlLabel(d) {
+  if (d.status === 'queued') return t('dl_queued');
+  if (d.status === 'active') {
+    const pct = d.size ? Math.round((d.received / d.size) * 100) : null;
+    return pct === null ? t('dl_active') : `${pct}%`;
+  }
+  if (d.status === 'done') return t('dl_done');
+  if (d.status === 'canceled') return t('dl_cancel');
+  return t('dl_failed');
+}
+
+function renderDownloads() {
+  const el = $('#view-downloads');
+  if (!el) return;
+  const list = S.downloads.slice().sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  const rows = list
+    .map((d) => {
+      const pct = d.size ? Math.min(100, Math.round((d.received / d.size) * 100)) : d.status === 'done' ? 100 : 0;
+      const showBar = d.status === 'active' || d.status === 'queued';
+      const actions = [];
+      if (d.status === 'failed' || d.status === 'canceled') actions.push(`<button class="btn sm soft" data-action="dl-retry" data-id="${d.id}">${esc(t('dl_retry'))}</button>`);
+      if (d.status === 'active' || d.status === 'queued') actions.push(`<button class="btn sm" data-action="dl-cancel" data-id="${d.id}">${esc(t('dl_cancel'))}</button>`);
+      if (d.status === 'done' && d.trackId) actions.push(`<button class="btn sm primary" data-action="dl-open" data-id="${d.id}">${esc(t('play'))}</button>`);
+      actions.push(`<button class="icon-btn ghost" data-action="dl-remove" data-id="${d.id}" aria-label="${esc(t('delete'))}">${icon('x')}</button>`);
+      return `<div class="dl-row">
+        <div class="dl-main">
+          <div class="dl-name">${esc(d.name || nameFromUrl(d.url))}</div>
+          <div class="dl-url">${esc(d.url)}</div>
+          <div class="dl-meta">${d.size ? `${esc(fmtSize(d.received || 0))} / ${esc(fmtSize(d.size))}` : d.received ? esc(fmtSize(d.received)) : ''}
+            ${d.error ? ` · ${esc(t(d.error))}` : ''}</div>
+          ${showBar ? `<div class="dl-bar"><span style="width:${pct}%"></span></div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <span class="dl-state ${d.status}">${esc(dlLabel(d))}</span>
+          <div class="dl-actions">${actions.join('')}</div>
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div><h1 class="page-title">${esc(t('downloads_title'))}</h1><p class="page-sub">${esc(t('downloads_sub'))}</p></div>
+    </div>
+    <div class="card card-pad">
+      <div class="dl-form">
+        <input class="text-input" id="dlUrl" type="url" inputmode="url" dir="ltr" placeholder="${esc(t('url_placeholder'))}" />
+        <button class="btn primary" data-action="add-download">${icon('download')}<span>${esc(t('download'))}</span></button>
+      </div>
+      <p class="row-sub" style="margin:10px 0 0">${esc(t('dl_hint'))}</p>
+    </div>
+    <div style="height:14px"></div>
+    ${list.length ? `<div class="card">${rows}</div>` : emptyHTML({ title: t('dl_empty_title'), body: t('dl_empty_body') })}
+    <div class="footer-note">${esc(t('dl_bg_note'))}</div>
+  `;
+
+  const input = el.querySelector('#dlUrl');
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addDownload(input.value.trim());
+        input.value = '';
+      }
+    });
+  }
+}
+
+async function saveDownloads() {
+  await db.settings.set('downloads', S.downloads.map((d) => ({ ...d })));
+}
+
+function renderDownloadsIfActive() {
+  if (S.view === 'downloads') renderDownloads();
+}
+
+let dlRunning = false;
+
+function addDownload(url) {
+  if (!url) return;
+  const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(url);
+  if (!/^https:\/\//i.test(url) && !isLocalDev) {
+    toast(t('err_https'), 'error', 5000);
+    return;
+  }
+  if (isProtectedHost(url)) {
+    toast(t('err_protected'), 'error', 7000);
+    return;
+  }
+  const job = {
+    id: db.newId('dl'),
+    url,
+    name: nameFromUrl(url),
+    size: 0,
+    received: 0,
+    status: 'queued',
+    error: '',
+    trackId: null,
+    startedAt: Date.now(),
+  };
+  S.downloads.push(job);
+  saveDownloads();
+  renderDownloadsIfActive();
+  processDownloads();
+}
+
+async function processDownloads() {
+  if (dlRunning) return;
+  dlRunning = true;
+  try {
+    for (;;) {
+      const job = S.downloads.find((d) => d.status === 'queued');
+      if (!job) break;
+      await runDownload(job);
+    }
+  } finally {
+    dlRunning = false;
+    renderDownloadsIfActive();
+  }
+}
+
+async function runDownload(job) {
+  job.status = 'active';
+  job.received = 0;
+  job.error = '';
+  job.startedAt = Date.now();
+  await saveDownloads();
+  renderDownloadsIfActive();
+  try {
+    const res = await fetch(job.url, { mode: 'cors', credentials: 'omit' });
+    if (!res.ok) throw new Error('http-' + res.status);
+    const ctype = res.headers.get('content-type') || '';
+    if (ctype.includes('text/html')) throw new Error('html');
+    const total = Number(res.headers.get('content-length') || 0);
+    job.size = total;
+    const chunks = [];
+    let received = 0;
+    let lastPaint = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        job.received = received;
+        const now = Date.now();
+        if (now - lastPaint > 300) {
+          lastPaint = now;
+          saveDownloads();
+          renderDownloadsIfActive();
+        }
+      }
+    } else {
+      const buf = await res.arrayBuffer();
+      chunks.push(new Uint8Array(buf));
+      job.received = buf.byteLength;
+      job.size = buf.byteLength;
+    }
+    const blob = new Blob(chunks, { type: ctype || 'application/octet-stream' });
+    const name = nameFromUrl(job.url, ctype);
+    if (!kindOf(name, blob.type)) throw new Error('type');
+    job.name = name;
+    const file = new File([blob], name, { type: blob.type });
+    const saved = await importOne(file, null);
+    if (!saved.ok) throw new Error('storage');
+    job.status = 'done';
+    job.trackId = saved.track.id;
+    job.size = blob.size;
+    job.received = blob.size;
+    job.finishedAt = Date.now();
+    await reloadData();
+    refreshStorage();
+  } catch (err) {
+    const msg = String(err.message || '');
+    job.status = 'failed';
+    job.error = msg === 'html' ? 'err_html' : msg === 'type' ? 'err_type' : msg === 'storage' ? 'import_failed' : err instanceof TypeError ? 'err_cors' : 'err_net';
+  }
+  await saveDownloads();
+  renderDownloadsIfActive();
+}
+
+async function clearCache() {
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    toast(t('cache_cleared'), 'ok', 4000);
+  } catch (e) {
+    toast(t('error'), 'error');
+  }
+}
+
+/* ---------------- render: settings ---------------- */
+
+function renderSettings() {
+  const el = $('#view-settings');
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  el.innerHTML = `
+    <div class="page-head"><div><h1 class="page-title">${esc(t('settings_title'))}</h1><p class="page-sub">${esc(t('app_tagline'))}</p></div></div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(t('theme'))}</div></div>
+        <div class="seg">
+          <button class="${S.settings.theme === 'light' ? 'on' : ''}" data-action="set-theme" data-theme="light">${esc(t('theme_light'))}</button>
+          <button class="${S.settings.theme === 'dark' ? 'on' : ''}" data-action="set-theme" data-theme="dark">${esc(t('theme_dark'))}</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(t('language'))}</div></div>
+        <div class="seg">
+          <button class="${S.settings.lang === 'ar' ? 'on' : ''}" data-action="set-lang" data-lang="ar">${esc(t('arabic'))}</button>
+          <button class="${S.settings.lang === 'en' ? 'on' : ''}" data-action="set-lang" data-lang="en">${esc(t('english'))}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(t('app_lock'))}</div><div class="row-sub">${esc(t('app_lock_desc'))}</div></div>
+        <span class="pill ${S.settings.pin ? 'on' : ''}">${esc(S.settings.pin ? t('lock_on') : t('lock_off'))}</span>
+      </div>
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(S.settings.pin ? t('change_pin') : t('set_pin'))}</div></div>
+        <button class="btn sm soft" data-action="set-pin">${icon('lock')}<span>${esc(S.settings.pin ? t('change_pin') : t('set_pin'))}</span></button>
+      </div>
+      ${S.settings.pin ? `<div class="row"><div class="row-main"><div class="row-title">${esc(t('remove_pin'))}</div></div><button class="btn sm danger" data-action="remove-pin">${esc(t('remove_pin'))}</button></div>` : ''}
+    </div>
+
+    <div style="height:14px"></div>
+    ${storageHTML()}
+
+    <div class="card" style="margin-top:14px">
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(t('install'))}</div><div class="row-sub">${esc(isIOS ? t('install_ios_body') : t('install_android_body'))}</div></div>
+        ${S.installed ? `<span class="pill on">${esc(t('installed'))}</span>` : `<button class="btn sm primary" data-action="install">${icon('install')}<span>${esc(t('install_btn'))}</span></button>`}
+      </div>
+      ${isIOS ? `<div class="row"><div class="row-main"><div class="row-sub">${esc(t('install_ios_title'))}: ${esc(t('install_ios_body'))}</div></div></div>` : ''}
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row"><div class="row-main"><div class="row-title">${esc(t('about'))}</div><div class="row-sub">${esc(t('about_body'))}</div></div></div>
+      <div class="row"><div class="row-main"><div class="row-title">${esc(t('version'))}</div></div><span class="muted small">1.0.0</span></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row">
+        <div class="row-main"><div class="row-title">${esc(t('clear_cache'))}</div><div class="row-sub">${esc(t('clear_cache_desc'))}</div></div>
+        <button class="btn sm" data-action="clear-cache">${esc(t('clear_cache'))}</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row">
+        <div class="row-main"><div class="row-title" style="color:var(--danger)">${esc(t('clear_all'))}</div><div class="row-sub">${esc(t('clear_all_desc'))}</div></div>
+        <button class="btn sm danger" data-action="clear-all">${icon('trash')}<span>${esc(t('delete'))}</span></button>
+      </div>
+    </div>
+    <div class="footer-note">موجة · Mawja</div>
+  `;
+}
+
+/* ---------------- now playing + mini player ---------------- */
+
+let player = null;
+let seekDragging = false;
+
+function renderNowPlayingSkeleton() {
+  els.nowPlaying.innerHTML = `
+    <div class="np-top">
+      <button class="icon-btn ghost" data-action="close-now-playing" aria-label="${esc(t('close'))}">${icon('chevronDown')}</button>
+      <span class="np-label" id="npLabel">${esc(t('now_playing'))}</span>
+      <button class="icon-btn ghost" data-action="open-queue" aria-label="${esc(t('queue'))}">${icon('queue')}</button>
+    </div>
+    <div class="np-body">
+      <div class="np-art" id="npArt"><span class="np-art-glyph" id="npGlyph">${icon('music')}</span><span class="np-art-note" id="npNote">MAWJA</span></div>
+      <div class="np-video" id="npVideoSlot"></div>
+      <div class="np-titles">
+        <div class="np-title" id="npTitle">—</div>
+        <div class="np-sub" id="npSub"></div>
+      </div>
+      <div class="np-seek">
+        <input type="range" id="npSeek" min="0" max="100" step="0.1" value="0" aria-label="${esc(t('play'))}" />
+        <div class="np-times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+      </div>
+      <div class="np-controls">
+        <button class="np-btn small" id="npShuffle" data-action="toggle-shuffle" aria-label="${esc(t('shuffle'))}">${icon('shuffle')}</button>
+        <button class="np-btn" data-action="prev" aria-label="${esc(t('prev'))}">${icon('prev')}</button>
+        <button class="np-play" id="npPlay" data-action="toggle-play" aria-label="${esc(t('play'))}">${icon('play')}</button>
+        <button class="np-btn" data-action="next" aria-label="${esc(t('next'))}">${icon('next')}</button>
+        <button class="np-btn small" id="npRepeat" data-action="cycle-repeat" aria-label="${esc(t('repeat'))}">${icon('repeat')}</button>
+      </div>
+      <div class="np-extra">
+        <button class="pill-btn" id="npSpeed" data-action="open-speed">${icon('speed')}<span>1×</span></button>
+        <button class="pill-btn" id="npSleep" data-action="open-sleep">${icon('timer')}<span>${esc(t('sleep_timer'))}</span></button>
+        <button class="pill-btn" id="npFav" data-action="toggle-favorite">${icon('heart')}<span>${esc(t('favorite'))}</span></button>
+      </div>
+    </div>`;
+  const slot = els.nowPlaying.querySelector('#npVideoSlot');
+  if (slot && els.videoEl.parentElement !== slot) slot.appendChild(els.videoEl);
+
+  const seek = els.nowPlaying.querySelector('#npSeek');
+  if (seek) {
+    seek.addEventListener('input', () => {
+      seekDragging = true;
+      const v = Number(seek.value);
+      const cur = els.nowPlaying.querySelector('#npCur');
+      if (cur) cur.textContent = fmtDuration(v);
+    });
+    seek.addEventListener('change', () => {
+      player.seek(Number(seek.value));
+      seekDragging = false;
+    });
+  }
+}
+
+function updateNowPlaying(st) {
+  if (!st) st = player.state();
+  const track = st.track;
+  const q = (id) => els.nowPlaying.querySelector(id);
+
+  /* mini player */
+  const has = !!track;
+  els.miniPlayer.hidden = !has;
+  els.views.classList.toggle('has-mini', has);
+  if (has) {
+    const [c1, c2] = gradientFor(track);
+    els.miniArt.style.setProperty('--c1', c1);
+    els.miniArt.style.setProperty('--c2', c2);
+    els.miniArt.textContent = (track.name || '?').trim().charAt(0);
+    els.miniTitle.textContent = track.name;
+    els.miniSub.textContent = st.playing ? t('now_playing') : t('pause');
+    els.miniToggle.innerHTML = st.playing ? icon('pause') : icon('play');
+    els.miniToggle.setAttribute('aria-label', st.playing ? t('pause') : t('play'));
+    const pct = st.duration ? Math.min(100, (st.currentTime / st.duration) * 100) : 0;
+    els.miniProgress.style.width = `${pct}%`;
+  }
+
+  if (els.nowPlaying.hidden) return;
+  if (!track) return;
+
+  const [c1, c2] = gradientFor(track);
+  const art = q('#npArt');
+  if (art) {
+    art.style.setProperty('--c1', c1);
+    art.style.setProperty('--c2', c2);
+    const glyph = q('#npGlyph');
+    if (glyph) glyph.innerHTML = track.kind === 'video' ? icon('video') : icon('music');
+    const note = q('#npNote');
+    if (note) note.textContent = track.kind === 'video' ? t('video') : 'MAWJA';
+    art.classList.toggle('hide', track.kind === 'video');
+  }
+  const vid = q('#npVideoSlot');
+  if (vid) vid.classList.toggle('on', track.kind === 'video');
+  q('#npTitle').textContent = track.name;
+  q('#npSub').textContent = [track.folderId ? folderLabel(track.folderId) : '', track.kind === 'video' ? t('video') : t('audio')]
+    .filter(Boolean)
+    .join(' · ');
+
+  const seek = q('#npSeek');
+  if (seek && !seekDragging) {
+    seek.max = String(st.duration || 0);
+    seek.value = String(Math.min(st.currentTime || 0, st.duration || 0));
+  }
+  q('#npCur').textContent = fmtDuration(st.currentTime);
+  q('#npDur').textContent = fmtDuration(st.duration);
+
+  const playBtn = q('#npPlay');
+  playBtn.innerHTML = st.playing ? icon('pause') : icon('play');
+  playBtn.setAttribute('aria-label', st.playing ? t('pause') : t('play'));
+
+  const sh = q('#npShuffle');
+  sh.classList.toggle('on', st.shuffle);
+  const rp = q('#npRepeat');
+  rp.classList.toggle('on', st.repeat !== 'off');
+  rp.innerHTML = st.repeat === 'one' ? icon('repeat1') : icon('repeat');
+  q('#npSpeed').querySelector('span').textContent = `${st.speed}×`;
+  const sleepBtn = q('#npSleep');
+  if (st.sleepRemaining) {
+    sleepBtn.classList.add('on');
+    sleepBtn.querySelector('span').textContent = t('sleep_remaining', fmtCountdown(st.sleepRemaining));
+  } else if (st.sleepEndOfTrack) {
+    sleepBtn.classList.add('on');
+    sleepBtn.querySelector('span').textContent = t('sleep_end_of_track');
+  } else {
+    sleepBtn.classList.remove('on');
+    sleepBtn.querySelector('span').textContent = t('sleep_timer');
+  }
+  const fav = q('#npFav');
+  fav.classList.toggle('on', !!track.favorite);
+  fav.innerHTML = `${icon(track.favorite ? 'heartOn' : 'heart')}<span>${esc(track.favorite ? t('unfavorite') : t('favorite'))}</span>`;
+}
+
+function openNowPlaying() {
+  if (!player.currentTrack) return;
+  els.nowPlaying.hidden = false;
+  updateNowPlaying(player.state());
+  document.body.style.overflow = 'hidden';
+}
+
+function closeNowPlaying() {
+  els.nowPlaying.hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* ---------------- sheets: queue, speed, sleep ---------------- */
+
+function openQueueSheet() {
+  const st = player.state();
+  const items = player.queue
+    .map((tr, i) => ({ tr, i }))
+    .filter(({ tr }) => tr);
+  const rows = items
+    .map(({ tr, i }) => {
+      const isCur = i === player.currentIndex;
+      return `<div class="track-row ${isCur ? 'playing' : ''}" data-action="play-queue-index" data-index="${i}">
+        <span class="art" style="--c1:${gradientFor(tr)[0]};--c2:${gradientFor(tr)[1]};width:42px;height:42px;border-radius:12px;font-size:16px">${esc((tr.name || '?').charAt(0))}</span>
+        <span class="track-main"><span class="track-name">${esc(tr.name)}</span><span class="track-meta">${esc(fmtDuration(tr.duration))}</span></span>
+        <button class="row-menu" data-action="queue-remove" data-index="${i}" aria-label="${esc(t('remove_from_queue'))}">${icon('x')}</button>
+      </div>`;
+    })
+    .join('');
+  openSheet(`
+    <div class="sheet-grip"></div>
+    <div class="sheet-title">${esc(t('queue'))}</div>
+    ${items.length ? `<div class="track-list" style="max-height:52vh;overflow:auto">${rows}</div>` : `<p class="sheet-text">${esc(t('empty_queue'))}</p>`}
+    ${items.length ? `<div class="sheet-actions"><button class="btn danger" data-act="clear">${esc(t('clear_queue'))}</button></div>` : ''}
+  `, {
+    onMount(sheet) {
+      const clear = sheet.querySelector('[data-act="clear"]');
+      if (clear)
+        clear.addEventListener('click', () => {
+          closeOverlay();
+          player.clearQueue();
+        });
+    },
+  });
+}
+
+function openSpeedSheet() {
+  const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  const rows = speeds
+    .map(
+      (v) => `<button class="menu-item" data-speed="${v}">${icon(player.speed === v ? 'check' : 'speed')}<span>${v}×${v === 1 ? ` · ${esc(t('total'))}` : ''}</span></button>`
+    )
+    .join('');
+  openSheet(`<div class="sheet-grip"></div><div class="sheet-title">${esc(t('speed'))}</div><div class="menu-list">${rows}</div>`, {
+    onMount(sheet) {
+      sheet.querySelectorAll('[data-speed]').forEach((b) =>
+        b.addEventListener('click', () => {
+          player.setSpeed(Number(b.dataset.speed));
+          closeOverlay();
+        })
+      );
+    },
+  });
+}
+
+function openSleepSheet() {
+  const opts = [
+    { v: 0, label: t('sleep_off'), icon: 'x' },
+    { v: 5, label: t('sleep_minutes', 5), icon: 'timer' },
+    { v: 10, label: t('sleep_minutes', 10), icon: 'timer' },
+    { v: 15, label: t('sleep_minutes', 15), icon: 'timer' },
+    { v: 30, label: t('sleep_minutes', 30), icon: 'timer' },
+    { v: 45, label: t('sleep_minutes', 45), icon: 'timer' },
+    { v: 60, label: t('sleep_minutes', 60), icon: 'timer' },
+    { v: 'end', label: t('sleep_end_of_track'), icon: 'queue' },
+  ];
+  const rows = opts
+    .map((o) => `<button class="menu-item" data-sleep="${o.v}">${icon(o.icon)}<span>${esc(o.label)}</span></button>`)
+    .join('');
+  openSheet(`<div class="sheet-grip"></div><div class="sheet-title">${esc(t('sleep_timer'))}</div><div class="menu-list">${rows}</div>`, {
+    onMount(sheet) {
+      sheet.querySelectorAll('[data-sleep]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const v = b.dataset.sleep;
+          player.setSleep(v === 'end' ? 'end' : Number(v));
+          closeOverlay();
+        })
+      );
+    },
+  });
+}
+
+/* ---------------- track / folder / playlist menus ---------------- */
+
+function openTrackMenu(id) {
+  const track = S.tracks.find((tr) => tr.id === id);
+  if (!track) return;
+  const items = [
+    { label: t('play_next'), icon: 'next', onSelect: () => player.enqueueNext(track) },
+    { label: t('add_to_playlist'), icon: 'list', onSelect: () => openAddToPlaylist(track) },
+    { label: t('favorite'), icon: 'heart', onSelect: () => toggleFavorite(track) },
+    { label: t('rename_item'), icon: 'edit', onSelect: () => renameTrack(track) },
+    { label: t('move_to'), icon: 'move', onSelect: () => moveTrackDialog(track) },
+    { label: t('delete_item'), icon: 'trash', danger: true, onSelect: () => deleteTrack(track) },
+  ];
+  openMenu(track.name, items);
+}
+
+function openPlaylistTrackMenu(id) {
+  const pl = S.playlists.find((p) => p.id === S.openPlaylistId);
+  const track = S.tracks.find((tr) => tr.id === id);
+  if (!pl || !track) return;
+  const idx = (pl.trackIds || []).indexOf(id);
+  openMenu(track.name, [
+    { label: t('move_up'), icon: 'arrowUp', onSelect: () => movePlaylistTrack(pl, idx, -1) },
+    { label: t('move_down'), icon: 'arrowDown', onSelect: () => movePlaylistTrack(pl, idx, 1) },
+    { label: t('remove_from_playlist'), icon: 'x', danger: true, onSelect: () => removePlaylistTrack(pl, id) },
+    { label: t('play_next'), icon: 'next', onSelect: () => player.enqueueNext(track) },
+    { label: t('favorite'), icon: 'heart', onSelect: () => toggleFavorite(track) },
+  ]);
+}
+
+async function movePlaylistTrack(pl, idx, dir) {
+  const j = idx + dir;
+  const ids = (pl.trackIds || []).slice();
+  if (j < 0 || j >= ids.length) return;
+  [ids[idx], ids[j]] = [ids[j], ids[idx]];
+  pl.trackIds = ids;
+  await db.playlists.save(pl);
+  await reloadData();
+  renderCurrentView();
+}
+
+async function removePlaylistTrack(pl, id) {
+  pl.trackIds = (pl.trackIds || []).filter((x) => x !== id);
+  await db.playlists.save(pl);
+  await reloadData();
+  renderCurrentView();
+}
+
+function openFolderMenu(id) {
+  const folder = folderById(id);
+  if (!folder) return;
+  openMenu(folder.name, [
+    { label: t('rename_item'), icon: 'edit', onSelect: () => renameFolder(folder) },
+    { label: t('delete_item'), icon: 'trash', danger: true, onSelect: () => deleteFolder(folder) },
+  ]);
+}
+
+function openPlaylistMenu(id) {
+  const pl = S.playlists.find((p) => p.id === id);
+  if (!pl) return;
+  openMenu(pl.name, [
+    { label: t('rename'), icon: 'edit', onSelect: () => renamePlaylist(pl) },
+    { label: t('move_up'), icon: 'arrowUp', onSelect: () => reorderPlaylist(pl, -1) },
+    { label: t('move_down'), icon: 'arrowDown', onSelect: () => reorderPlaylist(pl, 1) },
+    { label: t('delete'), icon: 'trash', danger: true, onSelect: () => deletePlaylist(pl) },
+  ]);
+}
+
+function openAddToPlaylist(track) {
+  if (!S.playlists.length) {
+    toast(t('no_playlists'), 'error');
+    return;
+  }
+  openSheet(
+    `<div class="sheet-grip"></div><div class="sheet-title">${esc(t('choose_playlist'))}</div>
+     <div class="menu-list">${S.playlists
+       .map((p) => `<button class="menu-item" data-pl="${p.id}">${icon('list')}<span>${esc(p.name)}</span></button>`)
+       .join('')}</div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelectorAll('[data-pl]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            const pl = S.playlists.find((p) => p.id === b.dataset.pl);
+            if (pl && !(pl.trackIds || []).includes(track.id)) {
+              pl.trackIds = [...(pl.trackIds || []), track.id];
+              await db.playlists.save(pl);
+              toast(t('done'), 'ok');
+            }
+            closeOverlay();
+            renderCurrentView();
+          })
+        );
+      },
+    }
+  );
+}
+
+/* ---------------- CRUD: tracks, folders, playlists ---------------- */
+
+async function refreshStorage() {
+  S.storage = await storageInfo();
+  if (S.view === 'files' || S.view === 'settings') renderCurrentView();
+}
+
+async function toggleFavorite(track) {
+  track.favorite = !track.favorite;
+  await db.tracks.save(track);
+  updateNowPlaying(player.state());
+  renderCurrentView();
+}
+
+function renameTrack(track) {
+  openPrompt({
+    title: t('rename_item'),
+    label: t('playlist_name'),
+    value: track.name,
+    onConfirm: async (v) => {
+      track.name = v;
+      await db.tracks.save(track);
+      toast(t('renamed'), 'ok');
+      renderCurrentView();
+      updateNowPlaying(player.state());
+    },
+  });
+}
+
+function deleteTrack(track) {
+  openConfirm({
+    title: t('delete_item'),
+    body: `${track.name}\n${t('confirm_delete_track')}`,
+    confirmText: t('delete'),
+    danger: true,
+    onConfirm: async () => {
+      if (player.currentTrack && player.currentTrack.id === track.id) player.stop();
+      await db.blobs.remove(track.id);
+      await db.tracks.remove(track.id);
+      for (const pl of S.playlists) {
+        if ((pl.trackIds || []).includes(track.id)) {
+          pl.trackIds = pl.trackIds.filter((x) => x !== track.id);
+          await db.playlists.save(pl);
+        }
+      }
+      await reloadData();
+      refreshStorage();
+      toast(t('deleted'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+function moveTrackDialog(track) {
+  const options = [{ id: '', label: t('root') }, ...S.folders.map((f) => ({ id: f.id, label: folderLabel(f.id) }))];
+  openSheet(
+    `<div class="sheet-grip"></div><div class="sheet-title">${esc(t('move_to'))}</div>
+     <div class="menu-list">${options
+       .map((o) => `<button class="menu-item" data-folder="${o.id}">${icon('folder')}<span>${esc(o.label)}</span></button>`)
+       .join('')}</div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelectorAll('[data-folder]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            track.folderId = b.dataset.folder || null;
+            await db.tracks.save(track);
+            closeOverlay();
+            toast(t('moved'), 'ok');
+            renderCurrentView();
+          })
+        );
+      },
+    }
+  );
+}
+
+async function newFolder() {
+  openPrompt({
+    title: t('new_folder'),
+    label: t('folder_name'),
+    onConfirm: async (v) => {
+      const folder = { id: db.newId('fld'), name: v, parentId: S.filesFolder || null, createdAt: Date.now() };
+      await db.folders.save(folder);
+      await reloadData();
+      toast(t('folder_created'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+function renameFolder(folder) {
+  openPrompt({
+    title: t('rename_item'),
+    label: t('folder_name'),
+    value: folder.name,
+    onConfirm: async (v) => {
+      folder.name = v;
+      await db.folders.save(folder);
+      await reloadData();
+      toast(t('renamed'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+function deleteFolder(folder) {
+  openConfirm({
+    title: t('delete_item'),
+    body: `${folder.name}\n${t('confirm_delete_folder')}`,
+    confirmText: t('delete'),
+    danger: true,
+    onConfirm: async () => {
+      for (const tr of S.tracks.filter((x) => x.folderId === folder.id)) {
+        tr.folderId = folder.parentId || null;
+        await db.tracks.save(tr);
+      }
+      for (const f of S.folders.filter((x) => x.parentId === folder.id)) {
+        f.parentId = folder.parentId || null;
+        await db.folders.save(f);
+      }
+      await db.folders.remove(folder.id);
+      if (S.filesFolder === folder.id) S.filesFolder = folder.parentId || null;
+      await reloadData();
+      toast(t('deleted'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+function newPlaylist() {
+  openPrompt({
+    title: t('new_playlist'),
+    label: t('playlist_name'),
+    onConfirm: async (v) => {
+      const pl = {
+        id: db.newId('pl'),
+        name: v,
+        trackIds: [],
+        order: S.playlists.length,
+        createdAt: Date.now(),
+      };
+      await db.playlists.save(pl);
+      await reloadData();
+      renderCurrentView();
+    },
+  });
+}
+
+function renamePlaylist(pl) {
+  openPrompt({
+    title: t('rename'),
+    label: t('playlist_name'),
+    value: pl.name,
+    onConfirm: async (v) => {
+      pl.name = v;
+      await db.playlists.save(pl);
+      await reloadData();
+      renderCurrentView();
+    },
+  });
+}
+
+function deletePlaylist(pl) {
+  openConfirm({
+    title: t('delete'),
+    body: pl.name,
+    confirmText: t('delete'),
+    danger: true,
+    onConfirm: async () => {
+      await db.playlists.remove(pl.id);
+      await reloadData();
+      if (S.view === 'playlist') setView('playlists');
+      else renderCurrentView();
+      toast(t('playlist_deleted'), 'ok');
+    },
+  });
+}
+
+async function reorderPlaylist(pl, dir) {
+  const list = S.playlists.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+  const i = list.findIndex((p) => p.id === pl.id);
+  const j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  const other = list[j];
+  const tmp = pl.order || 0;
+  pl.order = other.order || 0;
+  other.order = tmp;
+  if (pl.order === other.order) {
+    pl.order = j;
+    other.order = i;
+  }
+  await db.playlists.save(pl);
+  await db.playlists.save(other);
+  await reloadData();
+  renderCurrentView();
+}
+
+/* ---------------- playback entry points ---------------- */
+
+function playFromList(list, trackId) {
+  const idx = list.findIndex((tr) => tr.id === trackId);
+  if (idx < 0) return;
+  player.setQueue(list, idx, { autoplay: true });
+  if (list[idx].kind === 'video') openNowPlaying();
+  updateNowPlaying(player.state());
+  renderCurrentView();
+}
+
+function playTrack(id, fromPlaylist = false) {
+  if (fromPlaylist && S.openPlaylistId) {
+    const pl = S.playlists.find((p) => p.id === S.openPlaylistId);
+    const list = (pl?.trackIds || []).map((tid) => S.tracks.find((tr) => tr.id === tid)).filter(Boolean);
+    playFromList(list, id);
+    return;
+  }
+  const list = visibleTracks();
+  playFromList(list, id);
+}
+
+function playPlaylist(id) {
+  const pl = S.playlists.find((p) => p.id === id);
+  const list = (pl?.trackIds || []).map((tid) => S.tracks.find((tr) => tr.id === tid)).filter(Boolean);
+  if (!list.length) {
+    toast(t('playlist_empty'), 'error');
+    return;
+  }
+  player.setQueue(list, 0, { autoplay: true });
+  if (list[0].kind === 'video') openNowPlaying();
+  updateNowPlaying(player.state());
+  renderCurrentView();
+}
+
+/* ---------------- import ---------------- */
+
+function probeDuration(blob) {
+  return new Promise((resolve) => {
+    const el = document.createElement('video');
+    el.preload = 'metadata';
+    const url = URL.createObjectURL(blob);
+    let done = false;
+    const finish = (d) => {
+      if (done) return;
+      done = true;
+      URL.revokeObjectURL(url);
+      el.removeAttribute('src');
+      resolve(d || 0);
+    };
+    el.onloadedmetadata = () => finish(el.duration);
+    el.onerror = () => finish(0);
+    setTimeout(() => finish(0), 9000);
+    el.src = url;
+  });
+}
+
+function askContinue(title, body, confirmText) {
+  return new Promise((resolve) => {
+    openSheet(
+      `<div class="sheet-grip"></div><div class="sheet-title">${esc(title)}</div>
+       <p class="sheet-text">${esc(body)}</p>
+       <div class="sheet-actions"><button class="btn" data-act="no">${esc(t('cancel'))}</button>
+       <button class="btn primary" data-act="yes">${esc(confirmText || t('continue'))}</button></div>`,
+      {
+        onMount(sheet) {
+          sheet.querySelector('[data-act="no"]').addEventListener('click', () => {
+            closeOverlay();
+            resolve(false);
+          });
+          sheet.querySelector('[data-act="yes"]').addEventListener('click', () => {
+            closeOverlay();
+            resolve(true);
+          });
+        },
+      }
+    );
+  });
+}
+
+async function importOne(file, folderId) {
+  const kind = kindOf(file.name, file.type) || 'audio';
+  let track = S.tracks.find((tr) => tr.fileName === file.name && tr.size === file.size && tr.status === 'missing');
+  if (!track) {
+    track = {
+      id: db.newId('trk'),
+      name: prettyName(file.name),
+      fileName: file.name,
+      ext: extOf(file.name),
+      mime: file.type || '',
+      kind,
+      size: file.size,
+      duration: 0,
+      folderId: folderId || null,
+      addedAt: Date.now(),
+      status: 'pending',
+      favorite: false,
+    };
+    await db.tracks.save(track); // البيانات الوصفية أولاً
+    S.tracks.push(track);
+  } else {
+    track.status = 'pending';
+    track.folderId = folderId || track.folderId;
+    await db.tracks.save(track);
+  }
+  try {
+    await db.blobs.save(track.id, file);
+    track.status = 'ready';
+    if (!track.duration) track.duration = await probeDuration(file);
+    await db.tracks.save(track);
+    return { ok: true, track };
+  } catch (err) {
+    track.status = 'missing';
+    await db.tracks.save(track);
+    return { ok: false, track, error: err };
+  }
+}
+
+async function importFiles(fileList, { folderId = null, resolveFolder = null } = {}) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const supported = files.filter((f) => kindOf(f.name, f.type));
+  const skipped = files.length - supported.length;
+  if (!supported.length) {
+    toast(t('unsupported'), 'error');
+    return;
+  }
+
+  const need = supported.reduce((s, f) => s + f.size, 0);
+  const st = await storageInfo();
+  const free = st.quota ? Math.max(0, st.quota - st.usage) : 0;
+  const tight = st.quota ? need > free * 0.9 : need + (st.usage || 0) > 700 * 1024 * 1024;
+  if (tight) {
+    const ok = await askContinue(t('low_space_title'), t('low_space_body', fmtSize(need), fmtSize(free)));
+    if (!ok) return;
+  }
+
+  els.importPanel.hidden = false;
+  els.importLabel.textContent = t('importing');
+  let failed = 0;
+  for (let i = 0; i < supported.length; i++) {
+    const file = supported[i];
+    els.importCount.textContent = `${i + 1} / ${supported.length}`;
+    els.importBar.style.width = `${Math.round((i / supported.length) * 100)}%`;
+    const target = resolveFolder ? resolveFolder(file) : folderId;
+    const res = await importOne(file, target);
+    if (!res.ok) failed++;
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  els.importBar.style.width = '100%';
+  els.importLabel.textContent = t('import_done');
+  await new Promise((r) => setTimeout(r, 400));
+  els.importPanel.hidden = true;
+  els.importBar.style.width = '0%';
+
+  await reloadData();
+  refreshStorage();
+  renderCurrentView();
+
+  if (failed) toast(`${t('import_failed')} ${failed} — ${t('import_partial')}`, 'error', 5000);
+  else toast(`${t('import_done')} ${t('import_files_n', supported.length)}`, 'ok');
+  if (skipped) toast(`${t('unsupported_skipped')}: ${skipped}`, 'info', 4000);
+}
+
+async function importFolderFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const cache = new Map();
+  const resolveFolder = (file) => {
+    const rel = file.webkitRelativePath || file.name;
+    const parts = rel.split('/').slice(0, -1);
+    let parentId = null;
+    let key = '';
+    for (const part of parts) {
+      key += '/' + part;
+      if (!cache.has(key)) {
+        let f = S.folders.find((x) => (x.parentId || null) === (parentId || null) && x.name === part);
+        if (!f) {
+          f = { id: db.newId('fld'), name: part, parentId: parentId || null, createdAt: Date.now() };
+          db.folders.save(f);
+          S.folders.push(f);
+        }
+        cache.set(key, f.id);
+      }
+      parentId = cache.get(key);
+    }
+    return parentId;
+  };
+  await importFiles(files, { resolveFolder });
+}
+
+/* ---------------- download from URL ---------------- */
+
+const BLOCKED_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'music.youtube.com',
+  'spotify.com',
+  'soundcloud.com',
+  'deezer.com',
+  'anghami.com',
+  'tidal.com',
+  'music.apple.com',
+  'netflix.com',
+  'shahid.net',
+  'tiktok.com',
+];
+
+function isProtectedHost(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    return BLOCKED_HOSTS.some((b) => host === b || host.endsWith('.' + b));
+  } catch (e) {
+    return false;
+  }
+}
+
+function nameFromUrl(url, contentType = '') {
+  let name = '';
+  try {
+    const u = new URL(url);
+    name = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '');
+  } catch (e) {}
+  if (!extOf(name)) {
+    const map = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav', 'audio/flac': 'flac', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+    const ext = map[contentType.split(';')[0].trim()];
+    if (ext) name = `${name || 'download'}.${ext}`;
+  }
+  return name || 'download';
+}
+
+function openUrlDialog() {
+  openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(t('url_title'))}</div>
+     <p class="sheet-text">${esc(t('url_hint'))}</p>
+     <input class="text-input" id="urlInput" type="url" inputmode="url" placeholder="${esc(t('url_placeholder'))}" dir="ltr" />
+     <div class="sheet-actions">
+       <button class="btn" data-act="cancel">${esc(t('cancel'))}</button>
+       <button class="btn primary" data-act="go">${esc(t('download'))}</button>
+     </div>`,
+    {
+      onMount(sheet) {
+        const input = sheet.querySelector('#urlInput');
+        setTimeout(() => input.focus(), 60);
+        sheet.querySelector('[data-act="cancel"]').addEventListener('click', closeOverlay);
+        sheet.querySelector('[data-act="go"]').addEventListener('click', () => {
+          const url = input.value.trim();
+          if (!url) return;
+          closeOverlay();
+          downloadFromUrl(url);
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sheet.querySelector('[data-act="go"]').click();
+        });
+      },
+    }
+  );
+}
+
+async function downloadFromUrl(url) {
+  if (!/^https?:\/\//i.test(url)) {
+    toast(t('err_net'), 'error');
+    return;
+  }
+  if (isProtectedHost(url)) {
+    toast(t('err_protected'), 'error', 7000);
+    return;
+  }
+  els.importPanel.hidden = false;
+  els.importLabel.textContent = t('downloading');
+  els.importCount.textContent = '0%';
+  els.importBar.style.width = '0%';
+  try {
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (!res.ok) throw new Error('http-' + res.status);
+    const ctype = res.headers.get('content-type') || '';
+    if (ctype.includes('text/html')) {
+      throw new Error('html');
+    }
+    const total = Number(res.headers.get('content-length') || 0);
+    let received = 0;
+    const chunks = [];
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        const pct = total ? Math.round((received / total) * 100) : Math.min(95, Math.round(received / 50000));
+        els.importCount.textContent = `${pct}%`;
+        els.importBar.style.width = `${pct}%`;
+      }
+    } else {
+      const buf = await res.arrayBuffer();
+      chunks.push(new Uint8Array(buf));
+    }
+    const blob = new Blob(chunks, { type: ctype || 'application/octet-stream' });
+    const name = nameFromUrl(url, ctype);
+    if (!kindOf(name, blob.type)) throw new Error('type');
+    els.importLabel.textContent = t('saving');
+    const file = new File([blob], name, { type: blob.type });
+    const targetFolder = S.view === 'files' ? S.filesFolder : null;
+    const resImport = await importOne(file, targetFolder);
+    els.importPanel.hidden = true;
+    await reloadData();
+    refreshStorage();
+    renderCurrentView();
+    if (resImport.ok) toast(`${t('download_ok')} · ${t('import_files_n', 1)}`, 'ok');
+    else toast(t('import_failed'), 'error');
+  } catch (err) {
+    els.importPanel.hidden = true;
+    const msg = String(err.message || '');
+    if (msg === 'html') toast(t('err_html'), 'error', 6000);
+    else if (msg === 'type') toast(t('err_type'), 'error', 5000);
+    else if (err instanceof TypeError) toast(t('err_cors'), 'error', 7000);
+    else toast(t('err_net'), 'error', 5000);
+  }
+}
+
+/* ---------------- lock screen + PIN ---------------- */
+
+async function hashPin(pin, saltB64) {
+  const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+  if (crypto.subtle) {
+    try {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+      return btoa(String.fromCharCode(...new Uint8Array(bits)));
+    } catch (e) {}
+  }
+  let h = 0x811c9dc5;
+  const s = pin + ':' + saltB64;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'fb:' + h.toString(16);
+}
+
+function makeSalt() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes));
+}
+
+function setPinFlow() {
+  openPrompt({
+    title: t('set_pin'),
+    label: t('app_lock_desc'),
+    type: 'number',
+    placeholder: '••••',
+    onConfirm: (first) => {
+      if (!/^\d{4,6}$/.test(first)) {
+        toast(t('pin_too_short'), 'error');
+        return;
+      }
+      openPrompt({
+        title: t('confirm_pin'),
+        type: 'number',
+        placeholder: '••••',
+        onConfirm: async (second) => {
+          if (second !== first) {
+            toast(t('pin_mismatch'), 'error');
+            return;
+          }
+          const salt = makeSalt();
+          const hash = await hashPin(first, salt);
+          S.settings.pin = { salt, hash, len: first.length };
+          await db.settings.set('pin', S.settings.pin);
+          toast(t('pin_saved'), 'ok');
+          renderCurrentView();
+        },
+      });
+    },
+  });
+}
+
+function removePinFlow() {
+  openConfirm({
+    title: t('remove_pin'),
+    body: t('app_lock_desc'),
+    confirmText: t('remove_pin'),
+    danger: true,
+    onConfirm: async () => {
+      S.settings.pin = null;
+      await db.settings.set('pin', null);
+      toast(t('pin_removed'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+let pinBuffer = '';
+let pinBusy = false;
+
+function showLockScreen() {
+  const len = (S.settings.pin && S.settings.pin.len) || 4;
+  pinBuffer = '';
+  els.lockScreen.hidden = false;
+  els.lockScreen.innerHTML = `
+    <div class="lock-logo">${icon('wave')}</div>
+    <div class="lock-title">${esc(t('app_name'))}</div>
+    <div class="lock-sub muted small">${esc(t('enter_pin'))}</div>
+    <div class="lock-dots" id="lockDots">${Array.from({ length: len }, () => '<span class="lock-dot"></span>').join('')}</div>
+    <div class="lock-err" id="lockErr"></div>
+    <div class="keypad">
+      ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" data-key="${n}">${n}</button>`).join('')}
+      <button class="key fn" data-key="cancel">${esc(t('cancel'))}</button>
+      <button class="key" data-key="0">0</button>
+      <button class="key fn" data-key="del">⌫</button>
+    </div>`;
+  els.lockScreen.querySelectorAll('[data-key]').forEach((btn) =>
+    btn.addEventListener('click', () => onKey(btn.dataset.key, len))
+  );
+}
+
+async function onKey(key, len) {
+  if (pinBusy) return;
+  const dots = els.lockScreen.querySelector('#lockDots');
+  const err = els.lockScreen.querySelector('#lockErr');
+  if (key === 'del') pinBuffer = pinBuffer.slice(0, -1);
+  else if (key === 'cancel') pinBuffer = '';
+  else if (/^\d$/.test(key) && pinBuffer.length < len) pinBuffer += key;
+  dots.querySelectorAll('.lock-dot').forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+  if (pinBuffer.length === len) {
+    pinBusy = true;
+    const hash = await hashPin(pinBuffer, S.settings.pin.salt);
+    if (hash === S.settings.pin.hash) {
+      els.lockScreen.hidden = true;
+      els.lockScreen.innerHTML = '';
+      pinBuffer = '';
+      pinBusy = false;
+    } else {
+      pinBusy = false;
+      pinBuffer = '';
+      err.textContent = t('wrong_pin');
+      dots.classList.add('shake');
+      dots.querySelectorAll('.lock-dot').forEach((d) => d.classList.remove('filled'));
+      setTimeout(() => dots.classList.remove('shake'), 420);
+      setTimeout(() => (err.textContent = ''), 2400);
+    }
+  }
+}
+
+/* ---------------- install / storage / clear ---------------- */
+
+async function doInstall() {
+  if (S.installPrompt) {
+    S.installPrompt.prompt();
+    try {
+      await S.installPrompt.userChoice;
+    } catch (e) {}
+    S.installPrompt = null;
+    return;
+  }
+  const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  toast(isIOS ? t('install_ios_body') : t('install_android_body'), 'info', 7000);
+}
+
+async function persistStorage() {
+  if (!navigator.storage || !navigator.storage.persist) {
+    toast(t('persist_no'), 'error', 5000);
+    return;
+  }
+  try {
+    const ok = await navigator.storage.persist();
+    toast(ok ? t('persist_ok') : t('persist_no'), ok ? 'ok' : 'error', 5000);
+  } catch (e) {
+    toast(t('persist_no'), 'error', 5000);
+  }
+}
+
+function clearAll() {
+  openConfirm({
+    title: t('clear_all'),
+    body: t('clear_all_confirm'),
+    confirmText: t('delete'),
+    danger: true,
+    onConfirm: async () => {
+      player.stop();
+      await db.wipeAll();
+      await reloadData();
+      refreshStorage();
+      toast(t('cleared'), 'ok');
+      renderCurrentView();
+    },
+  });
+}
+
+/* ---------------- events ---------------- */
+
+let pendingFolderId = null;
+let dragDepth = 0;
+
+const ACTIONS = {
+  tab: (el) => setView(el.dataset.tab, { playlistId: null }),
+  'play-track': (el) => playTrack(el.dataset.id, el.dataset.playlist === '1'),
+  'toggle-play': () => player.toggle(),
+  next: () => player.next(),
+  prev: () => player.prev(),
+  'cycle-repeat': () => player.cycleRepeat(),
+  'toggle-shuffle': () => player.setShuffle(),
+  'open-now-playing': () => openNowPlaying(),
+  'close-now-playing': () => closeNowPlaying(),
+  'open-queue': () => openQueueSheet(),
+  'open-speed': () => openSpeedSheet(),
+  'open-sleep': () => openSleepSheet(),
+  'toggle-favorite': () => {
+    if (player.currentTrack) toggleFavorite(player.currentTrack);
+  },
+  'track-menu': (el) => openTrackMenu(el.dataset.id),
+  'folder-menu': (el) => openFolderMenu(el.dataset.id),
+  'open-folder': (el) => {
+    S.filesFolder = el.dataset.id || null;
+    setView('files');
+  },
+  'new-folder': () => newFolder(),
+  'import-files': () => {
+    pendingFolderId = S.view === 'files' ? S.filesFolder : null;
+    els.filePicker.click();
+  },
+  'import-here': () => {
+    pendingFolderId = S.filesFolder || null;
+    els.filePicker.click();
+  },
+  'import-folder': () => els.folderPicker.click(),
+  'open-url': () => openUrlDialog(),
+  'filter-folder': (el) => {
+    S.folderFilter = el.dataset.id;
+    renderLibrary();
+  },
+  'new-playlist': () => newPlaylist(),
+  'open-playlist': (el) => setView('playlist', { playlistId: el.dataset.id }),
+  'playlist-menu': (el) => openPlaylistMenu(el.dataset.id),
+  'playlist-track-menu': (el) => openPlaylistTrackMenu(el.dataset.id),
+  'play-playlist': (el) => playPlaylist(el.dataset.id),
+  'set-theme': (el) => setTheme(el.dataset.theme),
+  'set-lang': (el) => setLanguage(el.dataset.lang),
+  'set-pin': () => setPinFlow(),
+  'remove-pin': () => removePinFlow(),
+  install: () => doInstall(),
+  'persist-storage': () => persistStorage(),
+  'clear-all': () => clearAll(),
+  'clear-cache': () => clearCache(),
+  'add-download': () => {
+    const input = document.getElementById('dlUrl');
+    if (input) {
+      addDownload(input.value.trim());
+      input.value = '';
+    }
+  },
+  'dl-retry': (el) => {
+    const job = S.downloads.find((d) => d.id === el.dataset.id);
+    if (!job) return;
+    job.status = 'queued';
+    job.error = '';
+    job.received = 0;
+    saveDownloads();
+    renderDownloads();
+    processDownloads();
+  },
+  'dl-cancel': (el) => {
+    const job = S.downloads.find((d) => d.id === el.dataset.id);
+    if (!job) return;
+    job.status = 'canceled';
+    saveDownloads();
+    renderDownloads();
+  },
+  'dl-remove': (el) => {
+    S.downloads = S.downloads.filter((d) => d.id !== el.dataset.id);
+    saveDownloads();
+    renderDownloads();
+  },
+  'dl-open': (el) => {
+    const job = S.downloads.find((d) => d.id === el.dataset.id);
+    const track = job && S.tracks.find((tr) => tr.id === job.trackId);
+    if (track) {
+      player.setQueue([track], 0, { autoplay: true });
+      if (track.kind === 'video') openNowPlaying();
+      renderCurrentView();
+    }
+  },
+  'play-queue-index': (el) => {
+    const i = Number(el.dataset.index);
+    const pos = player.playOrder.indexOf(i);
+    if (pos >= 0) {
+      player.orderPos = pos;
+      player.loadCurrent(true);
+    }
+    closeOverlay();
+  },
+  'queue-remove': (el) => {
+    player.removeFromQueue(Number(el.dataset.index));
+    closeOverlay();
+    setTimeout(() => openQueueSheet(), 40);
+  },
+};
+
+function bindEvents() {
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const fn = ACTIONS[el.dataset.action];
+    if (fn) {
+      e.preventDefault();
+      e.stopPropagation();
+      fn(el, e);
+    }
+  });
+
+  els.filePicker.addEventListener('change', () => {
+    const files = els.filePicker.files;
+    const folder = pendingFolderId;
+    pendingFolderId = null;
+    if (files && files.length) importFiles(files, { folderId: folder });
+    els.filePicker.value = '';
+  });
+
+  els.folderPicker.addEventListener('change', () => {
+    const files = els.folderPicker.files;
+    if (files && files.length) importFolderFiles(files);
+    els.folderPicker.value = '';
+  });
+
+  window.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    els.dropOverlay.hidden = false;
+  });
+  window.addEventListener('dragover', (e) => {
+    if (e.dataTransfer) e.preventDefault();
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) els.dropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    els.dropOverlay.hidden = true;
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      importFiles(e.dataTransfer.files, { folderId: S.view === 'files' ? S.filesFolder : null });
+    }
+  });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    S.installPrompt = e;
+    if (S.view === 'settings') renderSettings();
+  });
+  window.addEventListener('appinstalled', () => {
+    S.installed = true;
+    S.installPrompt = null;
+    if (S.view === 'settings') renderSettings();
+  });
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) S.installed = true;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      player.toggle();
+    } else if (e.code === 'ArrowRight') player.seekBy(5);
+    else if (e.code === 'ArrowLeft') player.seekBy(-5);
+    else if (e.code === 'Escape') {
+      closeOverlay();
+      if (!els.nowPlaying.hidden) closeNowPlaying();
+    }
+  });
+
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (S.settings.pin && hiddenAt && Date.now() - hiddenAt > 60000) showLockScreen();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!els.nowPlaying.hidden) updateNowPlaying(player.state());
+  });
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+/* ---------------- start ---------------- */
+
+boot().catch((err) => {
+  console.error(err);
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<div style="position:fixed;inset:auto 0 0 0;padding:14px;background:#b42318;color:#fff;font-family:system-ui">تعذّر تشغيل التطبيق. أعد تحميل الصفحة.</div>'
+  );
+});
