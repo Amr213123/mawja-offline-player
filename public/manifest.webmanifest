@@ -8,11 +8,19 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "display_override": [
+    "fullscreen",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#f4f5f8",
   "theme_color": "#f4f5f8",
-  "categories": ["music", "video", "entertainment"],
+  "categories": [
+    "music",
+    "video",
+    "entertainment"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -38,6 +46,30 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المشغّل",
+      "short_name": "المشغّل",
+      "url": "./?view=player",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "التنزيلات",
+      "short_name": "التنزيلات",
+      "url": "./?view=downloads",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
