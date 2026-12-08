@@ -6,6 +6,7 @@ import { t, setLang, getLang, applyStaticI18n, fmtDuration, fmtSize, fmtCountdow
 import { Player, kindOf, extOf, gradientFor } from './player.js';
 import * as saveApi from './save.js';
 import * as sourcesApi from './sources.js';
+import * as catalogues from './catalogues.js';
 import { audioFX } from './audio-fx.js';
 
 /* ---------------- state ---------------- */
@@ -23,6 +24,7 @@ const S = {
   downloads: [],
   smart: 'all',
   select: { on: false, ids: [] },
+  libs: { source: 'arabic', items: [], loading: false, at: 0, err: '', cached: false, query: '', page: 1, more: false },
   srcResults: [],
   srcQuery: '',
   installPrompt: null,
@@ -249,7 +251,7 @@ function applyLook() {
 function renderTabbar() {
   $$('#tabbar .tab').forEach((tab) => {
     const name = tab.dataset.tab;
-    const map = { library: ['library', 'files', 'playlist'], downloads: ['downloads'], settings: ['settings'] };
+    const map = { library: ['library', 'files', 'playlist'], libs: ['libs'], downloads: ['downloads'], settings: ['settings'] };
     tab.classList.toggle('active', (map[name] || [name]).includes(S.view));
   });
 }
@@ -262,6 +264,7 @@ function setView(view, opts = {}) {
   $$('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === view));
   renderTabbar();
   renderCurrentView();
+  if (view === 'libs') loadLibs(false);
   window.scrollTo({ top: 0 });
 }
 
@@ -278,6 +281,9 @@ function renderCurrentView() {
       break;
     case 'files':
       renderFiles();
+      break;
+    case 'libs':
+      renderLibs();
       break;
     case 'downloads':
       renderDownloads();
@@ -558,7 +564,7 @@ let progressSaver = 0;
 function handleTrackStarted() {
   const tr = player.currentTrack;
   if (!tr) return;
-  audioFX.attach(player.el);
+  if (!tr.remote) audioFX.attach(player.el);
   applyAspect();
   applySubtitle(tr);
   if (lastSeekTrackId !== tr.id) {
@@ -1247,7 +1253,7 @@ function updateNowPlaying(st) {
       art.style.backgroundImage = `url('${track.cover}')`;
       art.classList.add('has-cover');
     } else {
-      art.style.backgroundImage = 'none';
+      art.style.backgroundImage = '';
       art.classList.remove('has-cover');
     }
   }
@@ -1596,6 +1602,188 @@ function bindPlayerGestures() {
     },
     { passive: true }
   );
+}
+
+/* ---------------- libraries (auto-updating catalogues) ---------------- */
+
+function libItemById(id) {
+  return S.libs.items.find((it) => it.id === id);
+}
+
+async function loadLibs(force = false) {
+  const id = S.libs.source;
+  const cached = catalogues.cachedLibrary(id);
+  if (cached && cached.items && cached.items.length) {
+    S.libs.items = cached.items;
+    S.libs.at = cached.at;
+    S.libs.cached = true;
+    renderLibs();
+    if (!force && !S.libs.query && Date.now() - cached.at < 5 * 60 * 1000) return;
+  }
+  S.libs.loading = true;
+  S.libs.err = '';
+  renderLibs();
+  try {
+    S.libs.items = await catalogues.fetchLibrary(id, { query: S.libs.query, page: 1 });
+    S.libs.page = 1;
+    S.libs.cached = false;
+    S.libs.at = Date.now();
+  } catch (e) {
+    S.libs.err = t('libs_error');
+  }
+  S.libs.loading = false;
+  renderLibs();
+}
+
+function libsCardHTML(item) {
+  const isNew = item.addedAt && Date.now() - item.addedAt < 7 * 24 * 3600 * 1000;
+  const sub = [item.artist, item.date ? String(item.date).slice(0, 10) : ''].filter(Boolean).join(' · ');
+  return `<div class="lib-card">
+    <div class="lib-cover" style="${item.cover ? `background-image:url('${item.cover}')` : ''}">${item.cover ? '' : icon('music')}</div>
+    <div class="lib-main">
+      <div class="lib-title" dir="auto">${esc(item.title)}</div>
+      <div class="lib-sub" dir="auto">${isNew ? `<span class="badge-new">${esc(t('libs_new'))}</span>` : ''}<span>${esc(sub)}</span></div>
+      <div class="lib-actions">
+        <button class="btn sm" data-action="libs-preview" data-id="${esc(item.id)}">${esc(t('libs_preview'))}</button>
+        <button class="btn sm primary" data-action="libs-download" data-id="${esc(item.id)}">${esc(t('libs_download'))}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function loadMoreLibs() {
+  if (S.libs.more || S.libs.loading) return;
+  S.libs.more = true;
+  renderLibs();
+  try {
+    const next = (S.libs.page || 1) + 1;
+    const more = await catalogues.fetchLibrary(S.libs.source, { page: next, query: S.libs.query });
+    const seen = new Set(S.libs.items.map((it) => it.id));
+    S.libs.items = S.libs.items.concat(more.filter((it) => !seen.has(it.id)));
+    S.libs.page = next;
+  } catch (e) {
+    toast(t('libs_error'), 'error');
+  }
+  S.libs.more = false;
+  renderLibs();
+}
+
+function renderLibs() {
+  const root = document.querySelector('#view-libs');
+  if (!root) return;
+  const lang = getLang();
+  const cur = catalogues.LIBRARIES.find((l) => l.id === S.libs.source) || catalogues.LIBRARIES[0];
+  const items = S.libs.items || [];
+  const when = S.libs.at
+    ? new Date(S.libs.at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  root.innerHTML = `
+    <div class="view-head">
+      <h1 class="h1">${esc(t('tab_libs'))}</h1>
+      <p class="sub">${esc(t('libs_sub'))}</p>
+    </div>
+    <div class="card card-pad">
+      <p class="libs-note">${esc(t('libs_note'))}</p>
+    </div>
+    <div class="chips" style="padding-top:12px">
+      ${catalogues.LIBRARIES.map(
+        (l) => `<button class="chip ${S.libs.source === l.id ? 'active' : ''}" data-action="libs-source" data-id="${l.id}">${esc(lang === 'ar' ? l.ar : l.en)}</button>`
+      ).join('')}
+    </div>
+    ${
+      cur.searchable
+        ? `<div class="dl-form" style="margin-bottom:6px">
+            <input class="text-input" id="libsQuery" dir="auto" placeholder="${esc(t('libs_search_ph'))}" value="${esc(S.libs.query)}" />
+            <button class="btn" data-action="libs-search">${esc(t('libs_search'))}</button>
+          </div>
+          ${S.libs.query ? `<div class="chips"><span class="row-sub" style="padding:6px 2px">${esc(t('libs_search_for'))}: ${esc(S.libs.query)}</span><button class="chip" data-action="libs-clear">${esc(t('libs_clear'))}</button></div>` : ''}`
+        : ''
+    }
+    <div class="toolbar">
+      <span class="section-title">${esc(lang === 'ar' ? cur.ar : cur.en)}</span>
+      <button class="btn sm" data-action="libs-refresh">${esc(t('libs_refresh'))}</button>
+    </div>
+    ${S.libs.loading ? `<p class="row-sub" style="padding:0 4px 10px">${esc(t('libs_loading'))}</p>` : ''}
+    ${S.libs.err ? `<p class="row-sub" style="padding:0 4px 10px;color:var(--danger)">${esc(S.libs.err)}</p>` : ''}
+    ${S.libs.cached && when ? `<p class="row-sub" style="padding:0 4px 10px">${esc(t('libs_offline'))} · ${esc(when)}</p>` : ''}
+    ${
+      items.length
+        ? `<div class="lib-list">${items.map(libsCardHTML).join('')}</div>
+           <div style="text-align:center;padding:14px 0">
+             <button class="btn" data-action="libs-more">${esc(S.libs.more ? t('libs_loading') : t('libs_more'))}</button>
+           </div>`
+        : S.libs.loading
+        ? ''
+        : emptyHTML({ title: t('libs_empty'), body: t('libs_sub') })
+    }
+    <div class="section-title" style="margin-top:18px">${esc(t('libs_open_only'))}</div>
+    <div class="card">
+      ${catalogues.OPEN_ONLY.map(
+        (o) => `<div class="row"><div class="row-main"><div class="row-title">${esc(lang === 'ar' ? o.ar : o.en)}</div>
+          <div class="row-sub">${esc(t(o.why === 'cors' ? 'libs_why_cors' : o.why === 'api' ? 'libs_why_api' : 'libs_why_key'))}</div></div>
+          <button class="btn sm" data-action="src-open-tab" data-url="${esc(o.url)}">${esc(t('src_open_tab'))}</button></div>`
+      ).join('')}
+    </div>
+    <div style="height:18px"></div>`;
+  bindLibsPull();
+}
+
+function bindLibsPull() {
+  const root = document.querySelector('#view-libs');
+  if (!root || root.dataset.pull === '1') return;
+  root.dataset.pull = '1';
+  let startY = 0;
+  let pulling = false;
+  root.addEventListener(
+    'touchstart',
+    (e) => {
+      if (window.scrollY > 4 || !e.touches[0]) return;
+      startY = e.touches[0].clientY;
+      pulling = true;
+    },
+    { passive: true }
+  );
+  root.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!pulling || !e.touches[0]) return;
+      if (e.touches[0].clientY - startY > 90) {
+        pulling = false;
+        loadLibs(true);
+      }
+    },
+    { passive: true }
+  );
+  root.addEventListener('touchend', () => { pulling = false; }, { passive: true });
+}
+
+async function libsPreview(id) {
+  const item = libItemById(id);
+  if (!item) return;
+  try {
+    const full = await catalogues.resolveItem(item);
+    if (!full.url) throw new Error('no-url');
+    player.setQueue(
+      [{ id: 'remote:' + full.id, name: full.trackTitle || full.title, artist: full.artist || '', kind: 'audio', remote: true, url: full.url, size: full.size || 0 }],
+      0
+    );
+    openNowPlaying();
+  } catch (e) {
+    toast(t('libs_error'), 'error');
+  }
+}
+
+async function libsDownload(id) {
+  const item = libItemById(id);
+  if (!item) return;
+  try {
+    const full = await catalogues.resolveItem(item);
+    if (!full.url) throw new Error('no-url');
+    addDownload(full.url);
+    toast(t('libs_added'), 'ok');
+  } catch (e) {
+    toast(t('libs_error'), 'error');
+  }
 }
 
 /* ---------------- tags, cover, lyrics, multi-select ---------------- */
@@ -2933,6 +3121,33 @@ const ACTIONS = {
   },
   'backup-export': () => exportBackup(),
   'src-open-tab': (el) => sourcesApi.openInNewTab(el.dataset.url),
+  'libs-source': (el) => {
+    S.libs.source = el.dataset.id;
+    S.libs.items = [];
+    S.libs.at = 0;
+    S.libs.query = '';
+    S.libs.page = 1;
+    renderLibs();
+    loadLibs(false);
+  },
+  'libs-refresh': () => loadLibs(true),
+  'libs-search': () => {
+    const input = document.querySelector('#libsQuery');
+    S.libs.query = (input && input.value.trim()) || '';
+    S.libs.items = [];
+    S.libs.page = 1;
+    S.libs.cached = false;
+    loadLibs(true);
+  },
+  'libs-clear': () => {
+    S.libs.query = '';
+    S.libs.items = [];
+    S.libs.page = 1;
+    loadLibs(true);
+  },
+  'libs-more': () => loadMoreLibs(),
+  'libs-preview': (el) => libsPreview(el.dataset.id),
+  'libs-download': (el) => libsDownload(el.dataset.id),
   'backup-import': () => importBackup(),
   'save-folder': () => saveFolderContents(),
   'save-playlist': (el) => savePlaylist(el.dataset.id),

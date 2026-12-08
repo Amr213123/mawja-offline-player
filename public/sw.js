@@ -1,6 +1,6 @@
 /* sw.js — service worker: يخلي التطبيق نفسه يفتح بدون إنترنت */
 
-const CACHE = 'mawja-v3';
+const CACHE = 'mawja-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/save.js',
   './js/sources.js',
   './js/audio-fx.js',
+  './js/catalogues.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',

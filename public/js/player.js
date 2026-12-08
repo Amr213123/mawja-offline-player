@@ -225,12 +225,20 @@ export class Player {
     this.loadingId = track.id;
     this.onState(this.state());
     try {
-      const rec = await blobs.get(track.id);
-      if (!rec || !rec.blob) throw new Error('missing-blob');
-      if (this.currentUrl) URL.revokeObjectURL(this.currentUrl);
-      this.currentUrl = URL.createObjectURL(rec.blob);
+      let srcUrl;
+      if (track.remote && track.url) {
+        srcUrl = track.url;
+        el.removeAttribute('crossorigin');
+      } else {
+        const rec = await blobs.get(track.id);
+        if (!rec || !rec.blob) throw new Error('missing-blob');
+        if (this.currentUrl) URL.revokeObjectURL(this.currentUrl);
+        this.currentUrl = URL.createObjectURL(rec.blob);
+        srcUrl = this.currentUrl;
+        el.removeAttribute('crossorigin');
+      }
       this.el = el;
-      el.src = this.currentUrl;
+      el.src = srcUrl;
       el.playbackRate = this.speed;
       el.load();
       this.loadingId = null;
