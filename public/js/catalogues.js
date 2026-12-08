@@ -252,3 +252,80 @@ export async function resolveItem(item) {
   resolved.set(item.identifier, out);
   return out;
 }
+
+/* أحدث اللي ظهر في المكتبات الحرة — بيغذّي تبويب «جديد».
+   كل المصادر دي بترجع الأحدث الأول، فبناخد أول صفحة ونفلتر آخر ٧ أيام. */
+export async function fetchRecent({ days = 7, rows = 12 } = {}) {
+  const since = Date.now() - days * 86400000;
+  const out = [];
+  const hasArabic = (v) => /[\u0600-\u06FF]/.test(String(v || ''));
+  const queries = [
+    { q: 'mediatype:audio AND language:Arabic AND (subject:"Arabic music" OR subject:"طرب" OR subject:"Folk music")', arabic: true },
+    { q: 'mediatype:audio AND collection:netlabels', arabic: false },
+    { q: 'mediatype:audio AND collection:audio_music', arabic: false },
+  ];
+  await Promise.all(
+    queries.map(async ({ q, arabic }) => {
+      try {
+        const res = await fetch(archiveQueryUrl(q, rows, 1, 'addeddate desc'));
+        if (!res.ok) return;
+        const json = await res.json();
+        for (const doc of (json.response && json.response.docs) || []) {
+          if (!doc.identifier) continue;
+          const it = mapArchive(doc, true);
+          if (arabic && !hasArabic(it.title) && !hasArabic(it.artist)) continue;
+          it.source = 'archive.org';
+          it.sourcePage = 'https://archive.org/details/' + encodeURIComponent(doc.identifier);
+          if (it.addedAt) out.push(it);
+        }
+      } catch (e) {}
+    })
+  );
+  try {
+    const url =
+      'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+      '&generator=search&gsrnamespace=6&gsrlimit=' + rows +
+      '&gsrsort=create_timestamp_desc' +
+      '&gsrsearch=' + encodeURIComponent('filemime:audio incategory:"Audio files of music"') +
+      '&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Ctimestamp';
+    const res = await fetch(url);
+    if (res.ok) {
+      const json = await res.json();
+      for (const p of Object.values((json.query && json.query.pages) || {})) {
+        const info = (p.imageinfo && p.imageinfo[0]) || {};
+        const title = String(p.title || '').replace(/^File:/, '');
+        if (!info.url || /^LL-Q/i.test(title) || /pronunciation/i.test(title)) continue;
+        let cleanUrl = info.url;
+        try {
+          const u = new URL(info.url);
+          u.search = '';
+          cleanUrl = u.toString();
+        } catch (e) {}
+        out.push({
+          id: 'wc:' + p.pageid,
+          kind: 'commons',
+          title: title.replace(/\.[a-z0-9]+$/i, ''),
+          artist: 'Wikimedia Commons',
+          date: '',
+          addedAt: Date.parse(info.timestamp || '') || 0,
+          cover: '',
+          url: cleanUrl,
+          size: Number(info.size || 0),
+          source: 'commons.wikimedia.org',
+          sourcePage: 'https://commons.wikimedia.org/?curid=' + p.pageid,
+        });
+      }
+    }
+  } catch (e) {}
+  const seen = new Set();
+  const arabicScore = (it) => Number(hasArabic(it.title)) + Number(hasArabic(it.artist));
+  return out
+    .filter((it) => !isJunk(it))
+    .filter((it) => it.addedAt && it.addedAt >= since)
+    .sort((a, b) => arabicScore(b) - arabicScore(a) || b.addedAt - a.addedAt)
+    .filter((it) => {
+      if (seen.has(it.id)) return false;
+      seen.add(it.id);
+      return true;
+    });
+}

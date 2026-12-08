@@ -84,23 +84,27 @@ export async function load() {
     state.moods = (g && g.moods) || [];
     state.artists = (a && a.artists) || [];
     state.templates = (t && t.templates) || [];
-    state.byId = new Map(state.genres.map((x) => [x.code, x]));
-    state.byNorm = new Map();
-    state.byLatin = new Map();
-    for (const art of state.artists) {
-      const keys = [art.name_search, norm(art.name_ar), ...(art.aliases_search || []), ...(art.aliases || []).map(norm)];
-      for (const k of keys) {
-        if (!k) continue;
-        if (!state.byNorm.has(k)) state.byNorm.set(k, art);
-      }
-      addLatin(state.byLatin, art.name_latin, art);
-      for (const al of art.aliases || []) addLatin(state.byLatin, al, art);
-    }
+    rebuildIndexes();
     state.ready = true;
     return true;
   } catch (err) {
     state.ready = false;
     return false;
+  }
+}
+
+export function rebuildIndexes() {
+  state.byId = new Map(state.genres.map((x) => [x.code, x]));
+  state.byNorm = new Map();
+  state.byLatin = new Map();
+  for (const art of state.artists) {
+    const keys = [art.name_search, norm(art.name_ar), ...(art.aliases_search || []), ...(art.aliases || []).map(norm)];
+    for (const k of keys) {
+      if (!k) continue;
+      if (!state.byNorm.has(k)) state.byNorm.set(k, art);
+    }
+    addLatin(state.byLatin, art.name_latin, art);
+    for (const al of art.aliases || []) addLatin(state.byLatin, al, art);
   }
 }
 

@@ -22,10 +22,12 @@
     <div class="app" id="app">
       <main class="views" id="views">
         <section class="view" id="view-library" data-view="library"></section>
+        <section class="view" id="view-new" data-view="new"></section>
         <section class="view" id="view-playlists" data-view="playlists"></section>
         <section class="view" id="view-playlist" data-view="playlist"></section>
         <section class="view" id="view-files" data-view="files"></section>
         <section class="view" id="view-libs" data-view="libs"></section>
+        <section class="view" id="view-radio" data-view="radio"></section>
         <section class="view" id="view-downloads" data-view="downloads"></section>
         <section class="view" id="view-settings" data-view="settings"></section>
       </main>
@@ -50,6 +52,10 @@
           <button class="tab" data-action="tab" data-tab="library">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h4A1.5 1.5 0 0 1 11 5.5v13A1.5 1.5 0 0 1 9.5 20h-4A1.5 1.5 0 0 1 4 18.5v-13Zm9 3A1.5 1.5 0 0 1 14.5 7h4A1.5 1.5 0 0 1 20 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-10Z"/></svg>
             <span data-i18n="tab_library">المكتبة</span>
+          </button>
+          <button class="tab" data-action="tab" data-tab="new">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
+            <span data-i18n="tab_new">جديد</span>
           </button>
           <button class="tab" data-action="tab" data-tab="libs">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4V4Zm6 0h4v16h-4V4Zm5 0h5v16h-5V4Z"/></svg>
@@ -87,6 +93,7 @@
       </div>
 
       <div class="lock-screen" id="lockScreen" hidden></div>
+      <div class="car-mode" id="carMode" hidden></div>
 
       <input type="file" id="filePicker" class="sr-only" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.mp4,.mov,.webm,.m4v" />
       <input type="file" id="folderPicker" class="sr-only" webkitdirectory directory multiple />

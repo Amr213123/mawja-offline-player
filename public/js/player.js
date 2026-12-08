@@ -105,6 +105,7 @@ export class Player {
       sleepRemaining: this.sleepRemaining,
       sleepEndOfTrack: this.sleepEndOfTrack,
       loading: !!this.loadingId,
+      live: !!(this.currentTrack && this.currentTrack.remote),
     };
   }
 
@@ -343,6 +344,7 @@ export class Player {
   }
 
   seek(sec) {
+    if (this.currentTrack && this.currentTrack.remote) return; // البث المباشر مالوش تقديم/تأخير
     if (!this.el || !isFinite(this.el.duration)) return;
     this.el.currentTime = Math.max(0, Math.min(this.el.duration - 0.05, sec));
     this.emit();
@@ -503,6 +505,7 @@ export class Player {
 
   updatePositionState() {
     if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    if (this.currentTrack && this.currentTrack.remote) return;
     const d = this.duration;
     if (!d || !isFinite(d) || d <= 0) return;
     try {

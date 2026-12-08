@@ -23,6 +23,7 @@ export class AudioFX {
     this.bassBoost = 0;
     this.enabled = false;
     this.fadeTimer = null;
+    this.analyser = null;
   }
 
   get ready() {
@@ -55,7 +56,12 @@ export class AudioFX {
       return filter;
     });
     node.connect(this.gain);
-    this.gain.connect(this.ctx.destination);
+    /* analyser في نفس المسار: بيمرر الصوت زي ما هو وبيغذّي الفيجوالايزر */
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.analyser.smoothingTimeConstant = 0.8;
+    this.gain.connect(this.analyser);
+    this.analyser.connect(this.ctx.destination);
     return this.ctx;
   }
 

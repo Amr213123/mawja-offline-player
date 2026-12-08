@@ -1,0 +1,99 @@
+{
+ "version": 2,
+ "updated": "2026-12-08",
+ "note": "ملف تحديث الكتالوج. غيّر version و updated وضيف اللي عايزه، وارفع الملف بس — التطبيق هيقراه في أول فتحة ويدمجه فوق بياناته. مفيش أي صوت هنا.",
+ "artists": [
+  {
+   "id": "art_0201",
+   "name_ar": "عمر خورشيد",
+   "name_search": "عمر خورشيد",
+   "name_latin": "Omar Khorshid",
+   "aliases": [
+    "عمر خورشيد",
+    "Omar Khorshed"
+   ],
+   "aliases_search": [
+    "عمر خورشيد",
+    "omar khorshed"
+   ],
+   "genres": [
+    "tarab_classic",
+    "ost"
+   ],
+   "era": "1960-1981",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0202",
+   "name_ar": "فاطمة عيد",
+   "name_search": "فاطمه عيد",
+   "name_latin": "Fatma Eid",
+   "aliases": [
+    "فاطمه عيد"
+   ],
+   "aliases_search": [
+    "فاطمه عيد"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0203",
+   "name_ar": "أحمد جمال",
+   "name_search": "احمد جمال",
+   "name_latin": "Ahmed Gamal",
+   "aliases": [
+    "احمد جمال"
+   ],
+   "aliases_search": [
+    "احمد جمال"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  }
+ ],
+ "yearFixes": [
+  {
+   "artist": "أم كلثوم",
+   "track": "أنت عمري",
+   "year": 1964
+  },
+  {
+   "artist": "عبد الحليم حافظ",
+   "track": "سواح",
+   "year": 1968
+  },
+  {
+   "artist": "حسن شاكوش",
+   "track": "بنت الجيران",
+   "year": 2019
+  }
+ ],
+ "templates": [
+  {
+   "id": "tpl_layali",
+   "name": "ليالي الشتاء",
+   "rule": {
+    "genres": [
+     "tarab_classic",
+     "pop_90s"
+    ],
+    "moods": [
+     "sad",
+     "romantic"
+    ],
+    "min_tracks": 5,
+    "size": 30
+   }
+  }
+ ]
+}

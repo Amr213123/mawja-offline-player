@@ -8,7 +8,10 @@ import * as saveApi from './save.js';
 import * as sourcesApi from './sources.js';
 import * as catalogues from './catalogues.js';
 import * as meta from './meta.js';
+import * as updates from './updates.js';
+import * as radio from './radio.js';
 import { audioFX } from './audio-fx.js';
+import { visualizer, LOOKS, PALETTES } from './visualizer.js';
 
 /* ---------------- state ---------------- */
 
@@ -31,6 +34,8 @@ const S = {
   libs: { source: 'arabic', items: [], loading: false, at: 0, err: '', cached: false, query: '', page: 1, more: false },
   srcResults: [],
   srcQuery: '',
+  new: { items: [], loading: false, err: '', at: 0 },
+  radio: { tab: 'eg', items: [], loading: false, err: '', q: '' },
   installPrompt: null,
   installed: false,
   importing: false,
@@ -263,7 +268,7 @@ function applyLook() {
 function renderTabbar() {
   $$('#tabbar .tab').forEach((tab) => {
     const name = tab.dataset.tab;
-    const map = { library: ['library', 'files', 'playlist'], libs: ['libs'], downloads: ['downloads'], settings: ['settings'] };
+    const map = { library: ['library', 'files', 'playlist'], new: ['new'], libs: ['libs'], downloads: ['downloads'], settings: ['settings'] };
     tab.classList.toggle('active', (map[name] || [name]).includes(S.view));
   });
 }
@@ -277,6 +282,8 @@ function setView(view, opts = {}) {
   renderTabbar();
   renderCurrentView();
   if (view === 'libs') loadLibs(false);
+  if (view === 'new') loadNew(false);
+  if (view === 'radio') loadRadio(false);
   window.scrollTo({ top: 0 });
 }
 
@@ -296,6 +303,12 @@ function renderCurrentView() {
       break;
     case 'libs':
       renderLibs();
+      break;
+    case 'new':
+      renderNew();
+      break;
+    case 'radio':
+      renderRadio();
       break;
     case 'downloads':
       renderDownloads();
@@ -321,6 +334,11 @@ async function classifyLibrary() {
       changed++;
       await db.tracks.save(tr);
     }
+  }
+  const years = updates.applyYearFixes(S.tracks);
+  if (years) {
+    for (const tr of S.tracks) if (tr.year) await db.tracks.save(tr);
+    changed += years;
   }
   if (changed) renderCurrentView();
 }
@@ -465,6 +483,9 @@ async function boot() {
     layout: saved.layout || 'list',
     aspect: saved.aspect || 'fit',
     hideExplicit: !!saved.hideExplicit,
+    viz: saved.viz || 'off',
+    vizPalette: saved.vizPalette || 'indigo',
+    recovery: saved.recovery || null,
   };
   S.downloads = Array.isArray(saved.downloads) ? saved.downloads : [];
 
@@ -473,6 +494,7 @@ async function boot() {
   applyLook();
   applyStaticI18n();
   await meta.load();
+  await updates.init();
   await reloadData();
   await classifyLibrary();
 
@@ -486,7 +508,13 @@ async function boot() {
     onToast: (msg, kind) => toast(msg, kind),
   });
   renderNowPlayingSkeleton();
+  renderCarMode();
   bindEvents();
+  try {
+    await restoreResume(saved.resume);
+  } catch (e) {
+    /* استرجاع آخر قائمة اختياري: لو فشل، التطبيق يفتح عادي */
+  }
   audioFX.setPreset(S.settings.eqPreset);
   audioFX.setBassBoost(Number(S.settings.eqBass) || 0);
   S.storage = await storageInfo();
@@ -528,6 +556,7 @@ function trackMeta(track) {
   const parts = [];
   if (track.artist) parts.push(track.artist);
   if (track.album) parts.push(track.album);
+  if (track.year) parts.push(String(track.year));
   if (track.folderId) parts.push(folderLabel(track.folderId));
   if (track.kind === 'video') parts.push(t('video'));
   if (track.duration) parts.push(fmtDuration(track.duration));
@@ -536,7 +565,8 @@ function trackMeta(track) {
 }
 
 function trackRowHTML(track, { queueIndex = -1, playlistMode = false } = {}) {
-  const cur = player.currentTrack;
+  /* المكتبة بتترسم أثناء الإقلاع قبل ما المشغّل يتولد، فلازم حماية */
+  const cur = player ? player.currentTrack : null;
   const isPlaying = cur && cur.id === track.id;
   const [c1, c2] = gradientFor(track);
   const letter = esc((track.name || '?').trim().charAt(0));
@@ -612,9 +642,11 @@ function handleTrackStarted() {
       if (el && el.readyState >= 1) setTimeout(go, 60);
       else if (el) el.addEventListener('loadedmetadata', go);
     }
-    tr.playCount = (tr.playCount || 0) + 1;
-    tr.lastPlayedAt = Date.now();
-    db.tracks.save(tr);
+    if (!tr.remote) {
+      tr.playCount = (tr.playCount || 0) + 1;
+      tr.lastPlayedAt = Date.now();
+      db.tracks.save(tr);
+    }
   }
 }
 
@@ -1199,6 +1231,8 @@ function renderSettings() {
     <div class="card" style="margin-top:14px">
       <div class="row"><div class="row-main"><div class="row-title">${esc(t('stats'))}</div>
         <div class="row-sub">${esc(t('stats_body', S.tracks.length, S.tracks.reduce((a, b) => a + (b.playCount || 0), 0), Math.round(S.tracks.reduce((a, b) => a + ((b.resumeAt || 0) + (b.duration || 0) * (b.playCount || 0)), 0) / 60)))}</div></div></div>
+      <div class="row"><div class="row-main"><div class="row-title">${esc(t('catalog_version', updates.state.version || 1))}</div>
+        <div class="row-sub">${esc(t('catalog_body', updates.state.updated || '—', meta.artistCount(), meta.state.templates.length))}</div></div></div>
       <div class="row"><div class="row-main"><div class="row-title">${esc(t('backup'))}</div><div class="row-sub">${esc(t('backup_desc'))}</div></div>
         <div class="dl-actions"><button class="btn sm" data-action="backup-export">${esc(t('backup_export'))}</button>
         <button class="btn sm soft" data-action="backup-import">${esc(t('backup_import'))}</button></div></div>
@@ -1294,6 +1328,10 @@ function renderNowPlayingSkeleton() {
         <div class="np-sub" id="npSub"></div>
       </div>
       <div class="np-lyrics" id="npLyrics" hidden></div>
+      <div class="np-viz" id="npVizWrap" hidden>
+        <canvas id="npViz"></canvas>
+        <div class="viz-note" id="npVizNote" hidden>${esc(t('viz_radio_note'))}</div>
+      </div>
       <div class="np-seek">
         <input type="range" id="npSeek" min="0" max="100" step="0.1" value="0" aria-label="${esc(t('play'))}" />
         <div class="np-times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
@@ -1311,6 +1349,8 @@ function renderNowPlayingSkeleton() {
         <button class="pill-btn" id="npPip" data-action="pip" hidden>${icon('video')}<span>${esc(t('pip'))}</span></button>
         <button class="pill-btn" id="npEq" data-action="open-eq">${icon('speed')}<span>${esc(t('eq_title'))}</span></button>
         <button class="pill-btn" id="npFav" data-action="toggle-favorite">${icon('heart')}<span>${esc(t('favorite'))}</span></button>
+        <button class="pill-btn" id="npVizBtn" data-action="open-viz">${icon('wave')}<span>${esc(t('viz'))}</span></button>
+        <button class="pill-btn" id="npCarBtn" data-action="open-car">${icon('speaker')}<span>${esc(t('car_mode'))}</span></button>
       </div>
     </div>`;
   const slot = els.nowPlaying.querySelector('#npVideoSlot');
@@ -1335,8 +1375,14 @@ function updateNowPlaying(st) {
   if (!st) st = player.state();
   const track = st.track;
   const q = (id) => els.nowPlaying.querySelector(id);
+  const live = !!st.live;
+  els.nowPlaying.classList.toggle('live', live);
+  els.miniPlayer.classList.toggle('live', live);
+  syncVisualizer(st);
+  syncCarMode(st);
+  saveResume(st);
 
-  if (track && st.playing && st.currentTime > 5) {
+  if (track && !track.remote && st.playing && st.currentTime > 5) {
     const now = Date.now();
     if (now - progressSaver > 4000) {
       progressSaver = now;
@@ -1420,7 +1466,7 @@ function updateNowPlaying(st) {
   }
 
   q('#npTitle').textContent = track.name;
-  q('#npSub').textContent = [track.folderId ? folderLabel(track.folderId) : '', track.kind === 'video' ? t('video') : t('audio')]
+  q('#npSub').textContent = [st.live ? t('radio_live') : '', track.folderId ? folderLabel(track.folderId) : '', track.kind === 'video' ? t('video') : t('audio')]
     .filter(Boolean)
     .join(' · ');
 
@@ -1473,6 +1519,183 @@ function openNowPlaying() {
 function closeNowPlaying() {
   els.nowPlaying.hidden = true;
   document.body.style.overflow = '';
+  visualizer.stop();
+}
+
+/* ---------------- visualizer ---------------- */
+
+function vizLook() {
+  return S.settings.viz && S.settings.viz !== 'off' ? S.settings.viz : 'off';
+}
+
+function syncVisualizer(st) {
+  const wrap = els.nowPlaying && els.nowPlaying.querySelector('#npVizWrap');
+  if (!wrap) return;
+  const look = vizLook();
+  const on = look !== 'off';
+  wrap.hidden = !on;
+  const note = wrap.querySelector('#npVizNote');
+  if (note) note.hidden = !(on && st && st.live);
+  const btn = els.nowPlaying.querySelector('#npVizBtn');
+  if (btn) btn.classList.toggle('on', on);
+  visualizer.setLook(look);
+  visualizer.setPalette(S.settings.vizPalette);
+  const canvas = wrap.querySelector('#npViz');
+  if (on && !els.nowPlaying.hidden) {
+    if (visualizer.canvas !== canvas) visualizer.mount(canvas);
+    else visualizer.start();
+  } else {
+    visualizer.stop();
+  }
+}
+
+function openVizSheet() {
+  const looks = [{ id: 'off' }].concat(LOOKS);
+  const cur = vizLook();
+  openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(t('viz_title'))}</div>
+     <p class="sheet-text">${esc(t('viz_body'))}</p>
+     <div class="chips wrap">
+       ${looks
+         .map(
+           (l) =>
+             `<button class="chip ${cur === l.id ? 'active' : ''}" data-look="${l.id}">${esc(
+               l.id === 'off' ? t('viz_off') : getLang() === 'ar' ? l.ar : l.en
+             )}</button>`
+         )
+         .join('')}
+     </div>
+     <div class="sheet-title" style="font-size:14px;margin-top:16px">${esc(t('viz_palette'))}</div>
+     <div class="chips wrap">
+       ${PALETTES.map(
+         (p) => `<button class="chip ${S.settings.vizPalette === p.id ? 'active' : ''}" data-pal="${p.id}">${esc(getLang() === 'ar' ? p.ar : p.en)}</button>`
+       ).join('')}
+     </div>
+     <div class="sheet-actions"><button class="btn primary" data-act="ok">${esc(t('done'))}</button></div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelectorAll('[data-look]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            S.settings.viz = b.dataset.look;
+            await db.settings.set('viz', S.settings.viz);
+            sheet.querySelectorAll('[data-look]').forEach((x) => x.classList.toggle('active', x === b));
+            syncVisualizer(player.state());
+          })
+        );
+        sheet.querySelectorAll('[data-pal]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            S.settings.vizPalette = b.dataset.pal;
+            await db.settings.set('vizPalette', S.settings.vizPalette);
+            sheet.querySelectorAll('[data-pal]').forEach((x) => x.classList.toggle('active', x === b));
+            syncVisualizer(player.state());
+          })
+        );
+        sheet.querySelector('[data-act="ok"]').addEventListener('click', closeOverlay);
+      },
+    }
+  );
+}
+
+/* ---------------- car mode ---------------- */
+
+function renderCarMode() {
+  const el = document.getElementById('carMode');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="car-head">
+      <div class="car-label">${esc(t('car_mode'))}</div>
+      <button class="car-exit" data-action="close-car">${icon('x')}<span>${esc(t('car_exit'))}</span></button>
+    </div>
+    <div class="car-main">
+      <div class="car-art" id="carArt">${icon('music')}</div>
+      <div class="car-title" id="carTitle">—</div>
+      <div class="car-sub" id="carSub"></div>
+    </div>
+    <div class="car-controls">
+      <button class="car-btn" data-action="car-prev" aria-label="${esc(t('prev'))}">${icon('prev')}</button>
+      <button class="car-btn main" id="carPlay" data-action="car-play" aria-label="${esc(t('play'))}">${icon('play')}</button>
+      <button class="car-btn" data-action="car-next" aria-label="${esc(t('next'))}">${icon('next')}</button>
+    </div>
+    <div class="car-hint">${esc(t('car_hint'))}</div>`;
+}
+
+function openCar() {
+  const el = document.getElementById('carMode');
+  if (!el) return;
+  el.hidden = false;
+  document.body.classList.add('car-open');
+  syncCarMode(player.state());
+}
+
+function closeCar() {
+  const el = document.getElementById('carMode');
+  if (!el) return;
+  el.hidden = true;
+  document.body.classList.remove('car-open');
+}
+
+function syncCarMode(st) {
+  const el = document.getElementById('carMode');
+  if (!el || el.hidden) return;
+  const track = st && st.track;
+  const title = el.querySelector('#carTitle');
+  if (title) title.textContent = track ? track.name : t('nothing_playing');
+  const sub = el.querySelector('#carSub');
+  if (sub) sub.textContent = track ? [track.artist || '', st.live ? t('radio_live') : ''].filter(Boolean).join(' · ') : '';
+  const play = el.querySelector('#carPlay');
+  if (play) {
+    play.innerHTML = st && st.playing ? icon('pause') : icon('play');
+    play.setAttribute('aria-label', st && st.playing ? t('pause') : t('play'));
+  }
+  const prev = el.querySelector('[data-action="car-prev"]');
+  const next = el.querySelector('[data-action="car-next"]');
+  if (prev) prev.hidden = !!(st && st.live);
+  if (next) next.hidden = !!(st && st.live);
+}
+
+/* ---------------- resume on launch ---------------- */
+
+let lastResumeSave = 0;
+
+function saveResume(st) {
+  const track = st && st.track;
+  if (!track || track.remote) return;
+  const now = Date.now();
+  if (st.playing && now - lastResumeSave < 5000) return;
+  lastResumeSave = now;
+  db.settings
+    .set('resume', {
+      ids: player.queue.map((x) => x.id),
+      index: player.currentIndex,
+      position: Math.round(st.currentTime || 0),
+      at: now,
+    })
+    .catch(() => {});
+}
+
+async function restoreResume(savedResume) {
+  if (!savedResume || !Array.isArray(savedResume.ids) || !savedResume.ids.length) return false;
+  const byId = new Map(S.tracks.map((x) => [x.id, x]));
+  const list = savedResume.ids.map((id) => byId.get(id)).filter(Boolean);
+  if (!list.length) return false;
+  const idx = Math.min(Math.max(0, Number(savedResume.index) || 0), list.length - 1);
+  const pos = Number(savedResume.position) || 0;
+  player.setQueue(list, idx, { autoplay: false });
+  player.pause();
+  if (pos > 1) {
+    const el = player.audio;
+    const apply = () => {
+      try {
+        el.currentTime = Math.min(pos, Math.max(0, (el.duration || pos) - 0.5));
+      } catch (e) {}
+      el.pause();
+      updateNowPlaying(player.state());
+    };
+    if (el.readyState >= 1) apply();
+    else el.addEventListener('loadedmetadata', apply, { once: true });
+  }
+  return true;
 }
 
 /* ---------------- sheets: queue, speed, sleep ---------------- */
@@ -1871,6 +2094,258 @@ async function loadMoreLibs() {
   renderLibs();
 }
 
+function radioRowHTML(st) {
+  const fav = radio.isFavourite(st.id);
+  const [c1, c2] = gradientFor({ name: st.name });
+  const sub = [st.artist, st.bitrate ? st.bitrate + ' kbps' : ''].filter(Boolean).join(' · ');
+  return `<div class="radio-row">
+    <button class="radio-play" data-action="radio-play" data-id="${esc(st.id)}" aria-label="${esc(t('play'))}">
+      <span class="radio-art" style="--c1:${c1};--c2:${c2}">${esc((st.name || '?').trim().charAt(0))}</span>
+      <span class="radio-main">
+        <span class="radio-name" dir="auto">${esc(st.name)}</span>
+        <span class="radio-sub" dir="auto">${esc(sub)}</span>
+      </span>
+    </button>
+    <button class="icon-btn ${fav ? 'accent' : ''}" data-action="radio-fav" data-id="${esc(st.id)}" aria-label="${esc(t('favorite'))}">${icon(fav ? 'heartOn' : 'heart')}</button>
+  </div>`;
+}
+
+function renderRadio() {
+  const el = $('#view-radio');
+  if (!el) return;
+  const R = S.radio;
+  const tabs = radio.TABS.map(
+    (x) => `<button class="chip ${R.tab === x.id ? 'active' : ''}" data-action="radio-tab" data-id="${x.id}">${esc(getLang() === 'ar' ? x.ar : x.en)}</button>`
+  ).join('');
+  el.innerHTML = `
+    <div class="page-head">
+      <div><h1 class="page-title">${esc(t('radio_title'))}</h1><p class="page-sub">${esc(t('radio_sub'))}</p></div>
+      <div class="page-actions">
+        <button class="icon-btn ghost" data-action="tab" data-tab="libs" aria-label="${esc(t('tab_libs'))}">${icon('chevronStart')}</button>
+        <button class="icon-btn accent" data-action="radio-refresh" aria-label="${esc(t('new_refresh'))}">${icon('spark')}</button>
+      </div>
+    </div>
+    <div class="search-wrap">${icon('search')}<input id="radioSearch" class="search-input" type="search" placeholder="${esc(t('radio_search_ph'))}" value="${esc(R.q)}" /></div>
+    <div class="chips">${tabs}</div>
+    ${R.loading && !R.items.length ? `<div class="libs-loading">${esc(t('radio_loading'))}</div>` : ''}
+    ${R.err && !R.items.length ? emptyHTML({ title: t('radio_error'), body: t('radio_error_body'), actions: `<button class="btn" data-action="radio-refresh">${esc(t('new_refresh'))}</button>` }) : ''}
+    ${!R.loading && !R.err && !R.items.length ? emptyHTML({ title: t('radio_empty'), body: t('radio_empty_body') }) : ''}
+    <div class="radio-list">${R.items.map(radioRowHTML).join('')}</div>
+    <div class="footer-note">${esc(t('radio_footer'))}</div>
+  `;
+  const input = el.querySelector('#radioSearch');
+  if (input) {
+    input.addEventListener('input', () => {
+      S.radio.q = input.value;
+      clearTimeout(S.radio.timer);
+      S.radio.timer = setTimeout(() => loadRadio(true), 450);
+    });
+  }
+}
+
+async function loadRadio(force = false) {
+  const R = S.radio;
+  if (R.loading) return;
+  if (!force && R.items.length && !R.q) return;
+  R.loading = true;
+  R.err = '';
+  if (S.view === 'radio') renderRadio();
+  try {
+    R.items = await radio.stationsFor(R.tab, { query: R.q.trim(), limit: 40 });
+    /* نحتفظ بكل محطة ظهرت، عشان لمسة على صف أثناء تحديث القائمة ما تضيعش */
+    R.known = R.known || {};
+    R.items.forEach((x) => (R.known[x.id] = x));
+  } catch (e) {
+    R.err = 'net';
+    R.items = R.tab === 'fav' ? radio.favourites() : [];
+  }
+  R.loading = false;
+  if (S.view === 'radio') renderRadio();
+}
+
+function playRadio(id) {
+  const st = S.radio.items.find((x) => x.id === id) || (S.radio.known || {})[id] || radio.favourites().find((x) => x.id === id);
+  if (!st) return;
+  if (!navigator.onLine) {
+    toast(t('radio_offline'), 'error');
+    return;
+  }
+  player.setQueue([st], 0, { autoplay: true });
+  updateNowPlaying(player.state());
+}
+
+function coverTile(item) {
+  const [c1, c2] = gradientFor({ name: item.title || item.name || '' });
+  const ch = esc(String(item.title || item.name || '?').trim().charAt(0));
+  const img = item.cover ? `<img class="new-cover-img" src="${esc(item.cover)}" alt="" loading="lazy" onerror="this.remove()" />` : '';
+  return `<div class="new-cover" style="--c1:${c1};--c2:${c2}">${ch}${img}</div>`;
+}
+
+function shortDate(ms) {
+  if (!ms) return '';
+  return new Date(ms).toLocaleDateString(getLang() === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short' });
+}
+
+function newCardHTML(item, { quiet = false } = {}) {
+  const isCommons = item.kind === 'commons';
+  const sub = [item.artist, shortDate(item.addedAt)].filter(Boolean).join(' · ');
+  return `<div class="new-card ${quiet ? 'quiet' : ''}">
+    ${coverTile(item)}
+    <div class="new-main">
+      <button class="new-title clamp2" data-action="new-info" data-id="${esc(item.id)}" dir="auto">${esc(item.title)}</button>
+      <div class="new-sub" dir="auto"><span class="src-badge ${isCommons ? 'commons' : 'archive'}">${esc(
+    isCommons ? t('new_src_commons') : t('new_src_archive')
+  )}</span><span class="new-sub-text">${esc(sub)}</span></div>
+    </div>
+    <div class="new-card-actions">
+      ${
+        quiet
+          ? `<button class="icon-btn" data-action="new-download" data-id="${esc(item.id)}" aria-label="${esc(t('libs_download'))}">${icon('download')}</button>`
+          : `<button class="btn sm primary" data-action="new-download" data-id="${esc(item.id)}">${icon('download')}<span>${esc(t('libs_download'))}</span></button>`
+      }
+      <button class="icon-btn" data-action="new-menu" data-id="${esc(item.id)}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
+    </div>
+  </div>`;
+}
+
+function mineCardHTML(track) {
+  const sub = [track.artist, shortDate(track.addedAt), track.duration ? fmtDuration(track.duration) : ''].filter(Boolean).join(' · ');
+  return `<div class="new-card mine">
+    ${coverTile(track)}
+    <div class="new-main">
+      <button class="new-title clamp2" data-action="play-track" data-id="${track.id}" dir="auto">${esc(track.name)}</button>
+      <div class="new-sub" dir="auto">${esc(sub)}</div>
+    </div>
+    <div class="new-card-actions">
+      <button class="icon-btn accent" data-action="play-track" data-id="${track.id}" aria-label="${esc(t('play'))}">${icon('play')}</button>
+      <button class="icon-btn" data-action="track-menu" data-id="${track.id}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
+    </div>
+  </div>`;
+}
+
+function newSection(title, sub, body) {
+  if (!body) return '';
+  return `<div class="new-section">
+    <div class="new-sec-head"><h2 class="new-sec-title">${esc(title)}</h2>${sub ? `<span class="new-sec-sub">${esc(sub)}</span>` : ''}</div>
+    ${body}
+  </div>`;
+}
+
+function renderNew() {
+  const el = $('#view-new');
+  if (!el) return;
+  const st = S.new;
+  const mine = S.tracks
+    .slice()
+    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
+    .slice(0, 6);
+  const hasArabic = (it) => /[\u0600-\u06FF]/.test(String(it.title || '') + String(it.artist || ''));
+  const arItems = st.items.filter(hasArabic);
+  const rest = st.items.filter((it) => !hasArabic(it));
+
+  const mineBody = mine.length
+    ? `<div class="new-list">${mine.map(mineCardHTML).join('')}</div>`
+    : `<div class="new-card empty-card"><div class="new-main"><div class="row-sub">${esc(t('new_mine_empty'))}</div></div>
+        <button class="btn sm soft" data-action="import-files">${icon('upload')}<span>${esc(t('import_files'))}</span></button></div>`;
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div><h1 class="page-title">${esc(t('new_title'))}</h1><p class="page-sub">${esc(t('new_sub'))}</p></div>
+      <div class="page-actions"><button class="icon-btn accent" data-action="new-refresh" aria-label="${esc(t('new_refresh'))}" title="${esc(
+    t('new_refresh')
+  )}">${icon('spark')}</button></div>
+    </div>
+    ${st.loading && !st.items.length ? `<div class="libs-loading">${esc(t('new_loading'))}</div>` : ''}
+    ${
+      st.err && !st.items.length
+        ? emptyHTML({ title: t('new_error'), body: t('new_error_body'), actions: `<button class="btn" data-action="new-refresh">${esc(t('new_refresh'))}</button>` })
+        : ''
+    }
+    ${newSection(t('new_sec_mine'), t('new_sec_mine_sub'), mineBody)}
+    ${newSection(t('new_sec_ar'), arItems.length ? t('new_sec_count', arItems.length) : '', arItems.length ? `<div class="new-list">${arItems.map((it) => newCardHTML(it)).join('')}</div>` : '')}
+    ${newSection(t('new_sec_free'), '', rest.length ? `<div class="new-list">${rest.map((it) => newCardHTML(it, { quiet: true })).join('')}</div>` : '')}
+    ${!st.loading && !st.err && !st.items.length ? emptyHTML({ title: t('new_empty'), body: t('new_empty_body') }) : ''}
+    <div class="footer-note">${esc(t('new_footer'))}</div>
+  `;
+}
+
+function openNewItem(id) {
+  const item = S.new.items.find((x) => x.id === id);
+  if (!item) return;
+  const isCommons = item.kind === 'commons';
+  const meta = [item.artist, shortDate(item.addedAt), isCommons ? t('new_src_commons') : t('new_src_archive')].filter(Boolean).join(' · ');
+  openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title" style="font-size:18px;line-height:1.45" dir="auto">${esc(item.title)}</div>
+     <p class="page-sub" dir="auto" style="margin:0 0 14px">${esc(meta)}</p>
+     <div class="menu-list">
+       <button class="menu-item" data-ni="search">${icon('search')}<span>${esc(t('new_search_mine'))}</span></button>
+       <button class="menu-item" data-ni="source">${icon('globe')}<span>${esc(t('new_open_source'))}</span></button>
+       <button class="menu-item" data-ni="download">${icon('download')}<span>${esc(t('libs_download'))}</span></button>
+     </div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelectorAll('[data-ni]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const kind = btn.dataset.ni;
+            closeOverlay();
+            if (kind === 'search') searchMyFiles(item.title);
+            else if (kind === 'source' && item.sourcePage) window.open(item.sourcePage, '_blank', 'noopener');
+            else if (kind === 'download') newDownload(item.id);
+          });
+        });
+      },
+    }
+  );
+}
+
+function openNewMenu(id) {
+  const item = S.new.items.find((x) => x.id === id);
+  if (!item) return;
+  openMenu(item.title, [
+    { label: t('new_search_mine'), icon: 'search', onSelect: () => searchMyFiles(item.title) },
+    { label: t('new_open_source'), icon: 'globe', onSelect: () => item.sourcePage && window.open(item.sourcePage, '_blank', 'noopener') },
+    { label: t('libs_download'), icon: 'download', onSelect: () => newDownload(item.id) },
+  ]);
+}
+
+function searchMyFiles(title) {
+  S.search = title || '';
+  S.genre = 'all';
+  S.mood = 'all';
+  S.smart = 'all';
+  setView('library');
+}
+
+async function loadNew(force = false) {
+  if (S.new.loading) return;
+  if (!force && S.new.items.length) return;
+  S.new.loading = true;
+  S.new.err = '';
+  if (S.view === 'new') renderNew();
+  try {
+    S.new.items = await catalogues.fetchRecent({ days: 7, rows: 12 });
+    S.new.at = Date.now();
+  } catch (e) {
+    S.new.err = 'net';
+  }
+  S.new.loading = false;
+  if (S.view === 'new') renderNew();
+}
+
+async function newDownload(id) {
+  const item = S.new.items.find((x) => x.id === id);
+  if (!item) return;
+  try {
+    const full = await catalogues.resolveItem(item);
+    if (!full.url) throw new Error('no-url');
+    addDownload(full.url);
+    toast(t('libs_added'), 'ok');
+  } catch (e) {
+    toast(t('libs_error'), 'error');
+  }
+}
+
 function renderLibs() {
   const root = document.querySelector('#view-libs');
   if (!root) return;
@@ -1881,6 +2356,11 @@ function renderLibs() {
     ? new Date(S.libs.at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
     : '';
   root.innerHTML = `
+    <div class="radio-banner" data-action="open-radio">
+      ${icon('mic')}
+      <div class="radio-banner-main"><strong>${esc(t('radio_title'))}</strong><small>${esc(t('radio_banner'))}</small></div>
+      <span class="radio-live">${esc(t('radio_live'))}</span>
+    </div>
     <div class="view-head">
       <h1 class="h1">${esc(t('tab_libs'))}</h1>
       <p class="sub">${esc(t('libs_sub'))}</p>
@@ -3065,6 +3545,48 @@ async function hashPin(pin, saltB64) {
   return 'fb:' + h.toString(16);
 }
 
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function makeRecoveryCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const raw = Array.from(bytes)
+    .map((b) => RECOVERY_ALPHABET[b % RECOVERY_ALPHABET.length])
+    .join('');
+  return raw.slice(0, 4) + '-' + raw.slice(4);
+}
+
+function normalizeCode(v) {
+  return String(v || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+
+function showRecoveryCode(code) {
+  openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(t('recovery_title'))}</div>
+     <p class="sheet-text">${esc(t('recovery_body'))}</p>
+     <div class="recovery-code" id="recCode" dir="ltr">${esc(code)}</div>
+     <div class="sheet-actions">
+       <button class="btn soft" data-act="copy">${esc(t('copy_code'))}</button>
+       <button class="btn primary" data-act="ok">${esc(t('done'))}</button>
+     </div>`,
+    {
+      onMount(sheet) {
+        sheet.querySelector('[data-act="copy"]').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            toast(t('copied_ok'), 'ok');
+          } catch (e) {
+            toast(t('copy_failed'), 'error');
+          }
+        });
+        sheet.querySelector('[data-act="ok"]').addEventListener('click', closeOverlay);
+      },
+    }
+  );
+}
+
 function makeSalt() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes));
@@ -3094,7 +3616,12 @@ function setPinFlow() {
           const hash = await hashPin(first, salt);
           S.settings.pin = { salt, hash, len: first.length };
           await db.settings.set('pin', S.settings.pin);
-          toast(t('pin_saved'), 'ok');
+          const code = makeRecoveryCode();
+          const rSalt = makeSalt();
+          S.settings.recovery = { salt: rSalt, hash: await hashPin(normalizeCode(code), rSalt) };
+          await db.settings.set('recovery', S.settings.recovery);
+          /* من غير توست هنا: شيت كود الاسترجاع هو التأكيد، والتوست كان بيغطي الكود */
+          showRecoveryCode(code);
           renderCurrentView();
         },
       });
@@ -3110,7 +3637,9 @@ function removePinFlow() {
     danger: true,
     onConfirm: async () => {
       S.settings.pin = null;
+      S.settings.recovery = null;
       await db.settings.set('pin', null);
+      await db.settings.set('recovery', null);
       toast(t('pin_removed'), 'ok');
       renderCurrentView();
     },
@@ -3135,10 +3664,59 @@ function showLockScreen() {
       <button class="key fn" data-key="cancel">${esc(t('cancel'))}</button>
       <button class="key" data-key="0">0</button>
       <button class="key fn" data-key="del">⌫</button>
+    </div>
+    <button class="lock-forgot" id="lockForgot">${esc(t('forgot_pin'))}</button>
+    <div class="lock-recovery" id="lockRecovery" hidden>
+      <input class="text-input" id="lockRecoveryInput" placeholder="${esc(t('recovery_ph'))}" autocapitalize="characters" autocomplete="off" spellcheck="false" dir="ltr" />
+      <button class="btn primary" id="lockRecoveryGo">${esc(t('unlock'))}</button>
     </div>`;
   els.lockScreen.querySelectorAll('[data-key]').forEach((btn) =>
     btn.addEventListener('click', () => onKey(btn.dataset.key, len))
   );
+  const forgot = els.lockScreen.querySelector('#lockForgot');
+  const box = els.lockScreen.querySelector('#lockRecovery');
+  if (forgot && box) {
+    forgot.addEventListener('click', () => {
+      box.hidden = !box.hidden;
+      if (!box.hidden) {
+        const input = els.lockScreen.querySelector('#lockRecoveryInput');
+        if (input) input.focus();
+      }
+    });
+    const go = els.lockScreen.querySelector('#lockRecoveryGo');
+    if (go) go.addEventListener('click', checkRecovery);
+    const input = els.lockScreen.querySelector('#lockRecoveryInput');
+    if (input)
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkRecovery();
+      });
+  }
+}
+
+async function checkRecovery() {
+  const input = els.lockScreen.querySelector('#lockRecoveryInput');
+  const err = els.lockScreen.querySelector('#lockErr');
+  const rec = S.settings.recovery;
+  const say = (msg) => {
+    if (err) err.textContent = msg;
+    setTimeout(() => {
+      if (err) err.textContent = '';
+    }, 2800);
+  };
+  if (!rec) return say(t('recovery_none'));
+  const code = normalizeCode(input ? input.value : '');
+  if (code.length < 6) return say(t('recovery_wrong'));
+  const hash = await hashPin(code, rec.salt);
+  if (hash !== rec.hash) return say(t('recovery_wrong'));
+  S.settings.pin = null;
+  S.settings.recovery = null;
+  await db.settings.set('pin', null);
+  await db.settings.set('recovery', null);
+  els.lockScreen.hidden = true;
+  els.lockScreen.innerHTML = '';
+  pinBuffer = '';
+  toast(t('recovery_ok'), 'ok', 7000);
+  renderCurrentView();
 }
 
 async function onKey(key, len) {
@@ -3257,6 +3835,35 @@ const ACTIONS = {
     S.folderFilter = el.dataset.id;
     renderLibrary();
   },
+  'new-refresh': () => loadNew(true),
+  'open-radio': () => setView('radio'),
+  'radio-tab': (el) => {
+    S.radio.tab = el.dataset.id;
+    S.radio.q = '';
+    S.radio.items = [];
+    loadRadio(true);
+  },
+  'radio-refresh': () => loadRadio(true),
+  'radio-play': (el) => playRadio(el.dataset.id),
+  'radio-fav': (el) => {
+    const id = el.dataset.id;
+    const st =
+      S.radio.items.find((x) => x.id === id) ||
+      (S.radio.known || {})[id] ||
+      radio.favourites().find((x) => x.id === id);
+    if (!st) return;
+    const on = radio.toggleFavourite(st);
+    toast(on ? t('radio_faved') : t('radio_unfaved'), on ? 'ok' : 'info');
+    if (S.radio.tab === 'fav') S.radio.items = radio.favourites();
+    renderRadio();
+  },
+  'new-info': (el) => openNewItem(el.dataset.id),
+  'new-menu': (el) => openNewMenu(el.dataset.id),
+  'new-open-source': (el) => {
+    const u = el.dataset.url;
+    if (u) window.open(u, '_blank', 'noopener');
+  },
+  'new-download': (el) => newDownload(el.dataset.id),
   'open-genres': () => openGenresSheet(),
   'pick-genre': (el) => {
     S.genre = el.dataset.id || 'all';
@@ -3297,6 +3904,12 @@ const ACTIONS = {
     renderLibrary();
   },
   'open-eq': () => openEqSheet(),
+  'open-viz': () => openVizSheet(),
+  'open-car': () => openCar(),
+  'close-car': () => closeCar(),
+  'car-play': () => player.toggle(),
+  'car-next': () => player.next(),
+  'car-prev': () => player.prev(),
   'toggle-select-mode': () => toggleSelectMode(),
   'toggle-select': (el) => {
     const id = el.dataset.id;
