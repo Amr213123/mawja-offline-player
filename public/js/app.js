@@ -7,6 +7,7 @@ import { Player, kindOf, extOf, gradientFor } from './player.js';
 import * as saveApi from './save.js';
 import * as sourcesApi from './sources.js';
 import * as catalogues from './catalogues.js';
+import * as meta from './meta.js';
 import { audioFX } from './audio-fx.js';
 
 /* ---------------- state ---------------- */
@@ -19,11 +20,14 @@ const S = {
   settings: { theme: 'light', lang: 'ar', pin: null, sort: 'name', sortDir: 1 },
   search: '',
   folderFilter: 'all',
+  genre: 'all',
+  mood: 'all',
   filesFolder: null,
   openPlaylistId: null,
   downloads: [],
   smart: 'all',
   select: { on: false, ids: [] },
+  bulk: { active: false, done: 0, total: 0, label: '', stop: false },
   libs: { source: 'arabic', items: [], loading: false, at: 0, err: '', cached: false, query: '', page: 1, more: false },
   srcResults: [],
   srcQuery: '',
@@ -80,6 +84,14 @@ const ICONS = {
   move: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.5 0 1 .24 1.33.65l.86 1.1c.13.16.33.25.54.25h7.07A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/></svg>',
   install: '<svg viewBox="0 0 24 24"><path d="M11 3h2v8.2l2.6-2.6 1.4 1.4-5 5-5-5 1.4-1.4L11 11.2V3ZM5 17h14v2H5v-2Z"/></svg>',
   wave: '<svg viewBox="0 0 24 24"><path d="M3 12h2v0h-2Zm4-4h2v8H7v-8Zm4-3h2v14h-2V5Zm4 4h2v6h-2V9Zm4 2h2v2h-2v-2Z"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3.2 14.6 9l6.3.6-4.8 4.2 1.4 6.2L12 16.8 6.5 20l1.4-6.2L3.1 9.6 9.4 9 12 3.2Z"/></svg>',
+  disc: '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-1 9 8-11h-5l1-9Z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8h2a4 4 0 0 0 8 0h2a6 6 0 0 1-5 5.9V20h3v2H8v-2h3v-3.1A6 6 0 0 1 6 11Z"/></svg>',
+  film: '<svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm2 2v2h2V7H5Zm12 0v2h2V7h-2ZM5 11v2h2v-2H5Zm12 0v2h2v-2h-2ZM5 15v2h2v-2H5Zm12 0v2h2v-2h-2ZM9 7v10h6V7H9Z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M6 3h2v18H6V3Zm3 1h10l-2 4 2 4H9V4Z"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24"><path d="M4 9h3l4-3.5v13L7 15H4V9Zm11-1.6a5 5 0 0 1 0 9.2v-2.2a3 3 0 0 0 0-4.8V7.4Zm0-3.4a8.5 8.5 0 0 1 0 16v-2.2a6.3 6.3 0 0 0 0-11.6V4Z"/></svg>',
 };
 
 const icon = (name) => ICONS[name] || '';
@@ -298,6 +310,21 @@ function renderCurrentView() {
 
 /* ---------------- data helpers ---------------- */
 
+async function classifyLibrary() {
+  if (!meta.state.ready) return;
+  let changed = 0;
+  for (const tr of S.tracks) {
+    const key = (x) => `${x.genre}|${x.artistId || ''}|${(x.moods || []).join(',')}`;
+    const before = key(tr);
+    meta.classify(tr);
+    if (key(tr) !== before) {
+      changed++;
+      await db.tracks.save(tr);
+    }
+  }
+  if (changed) renderCurrentView();
+}
+
 async function reloadData() {
   const [tracks, folders, playlists] = await Promise.all([db.tracks.all(), db.folders.all(), db.playlists.all()]);
   S.tracks = tracks.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
@@ -368,9 +395,13 @@ function visibleTracks() {
     const ids = descendantFolderIds(S.folderFilter);
     list = list.filter((tr) => ids.includes(tr.folderId));
   }
-  const q = S.search.trim().toLowerCase();
+  if (S.settings.hideExplicit) list = list.filter((tr) => !tr.explicit);
+  if (S.genre && S.genre !== 'all') list = list.filter((tr) => tr.genre === S.genre);
+  if (S.mood && S.mood !== 'all') list = list.filter((tr) => (tr.moods || []).includes(S.mood));
+  const q = S.search.trim();
   if (q) {
-    list = list.filter((tr) => tr.name.toLowerCase().includes(q) || (tr.fileName || '').toLowerCase().includes(q));
+    const lq = q.toLowerCase();
+    list = list.filter((tr) => meta.matchQuery(tr, q) || (tr.fileName || '').toLowerCase().includes(lq));
   }
   return sortList(list, S.settings.sort, S.settings.sortDir);
 }
@@ -433,6 +464,7 @@ async function boot() {
     eqBass: saved.eqBass || 0,
     layout: saved.layout || 'list',
     aspect: saved.aspect || 'fit',
+    hideExplicit: !!saved.hideExplicit,
   };
   S.downloads = Array.isArray(saved.downloads) ? saved.downloads : [];
 
@@ -440,7 +472,9 @@ async function boot() {
   applyTheme(S.settings.theme);
   applyLook();
   applyStaticI18n();
+  await meta.load();
   await reloadData();
+  await classifyLibrary();
 
   player = new Player({
     onState: (st) => updateNowPlaying(st),
@@ -522,7 +556,7 @@ function trackRowHTML(track, { queueIndex = -1, playlistMode = false } = {}) {
     }</span>
     <span class="track-main">
       <span class="track-name">${esc(track.name)}</span>
-      <span class="track-meta">${esc(trackMeta(track))}</span>
+      <span class="track-meta">${track.genre ? `<span class="genre-pill" style="--g:${meta.genreColor(track.genre)}">${esc(meta.genreShort(track.genre))}</span>` : ''}${esc(trackMeta(track))}</span>
     </span>
     ${track.status === 'missing' ? `<span class="track-badge warn">${esc(t('missing_blob'))}</span>` : ''}
     <button class="row-menu" data-action="${playlistMode ? 'playlist-track-menu' : 'track-menu'}" data-id="${track.id}" aria-label="${esc(t('menu'))}">${icon('more')}</button>
@@ -586,6 +620,48 @@ function handleTrackStarted() {
 
 /* ---------------- render: library ---------------- */
 
+function genreChipsHTML() {
+  if (!meta.state.ready || !S.tracks.some((tr) => tr.genre)) return '';
+  const active = S.genre && S.genre !== 'all';
+  const activeMood = S.mood && S.mood !== 'all';
+  return `<div class="chips genre-row">
+    <button class="chip ${active || activeMood ? '' : 'active'}" data-action="open-genres">${icon('list')}<span>${esc(t('genres_title'))}</span></button>
+    ${active ? `<button class="chip active genre-active" data-action="pick-genre" data-id="all" style="--g:${meta.genreColor(S.genre)}"><span class="genre-dot"></span><span>${esc(meta.genreShort(S.genre))}</span>${icon('x')}</button>` : ''}
+    ${activeMood ? `<button class="chip active genre-active" data-action="pick-mood" data-id="all" style="--g:#0ea5e9"><span class="genre-dot"></span><span>${esc(meta.moodLabel(S.mood))}</span>${icon('x')}</button>` : ''}
+  </div>`;
+}
+
+function openGenresSheet() {
+  const counts = new Map();
+  for (const tr of S.tracks) if (tr.genre) counts.set(tr.genre, (counts.get(tr.genre) || 0) + 1);
+  const tiles = meta.state.genres
+    .map((g) => {
+      const n = counts.get(g.code) || 0;
+      return `<button class="genre-tile ${S.genre === g.code ? 'active' : ''} ${n ? '' : 'empty'}" data-action="pick-genre" data-id="${g.code}" style="--g:${g.color}">
+        <span class="genre-tile-icon">${icon(g.icon)}</span>
+        <span class="genre-tile-name">${esc(g.ar)}</span>
+        <span class="genre-tile-n">${n} ${esc(t('tracks_short'))}</span>
+      </button>`;
+    })
+    .join('');
+  openSheet(
+    `<div class="sheet-grip"></div>
+     <div class="sheet-title">${esc(t('genres_title'))}</div>
+     <p class="page-sub" style="margin:0 0 12px">${esc(t('genres_sub'))}</p>
+     <div class="genre-grid">${tiles}</div>
+     <div class="section-title" style="font-size:15px;margin:4px 2px 8px">${esc(t('moods_title'))}</div>
+     <div class="chips" style="padding-bottom:14px">
+       ${meta.state.moods
+         .filter((m) => S.tracks.some((tr) => (tr.moods || []).includes(m.code)))
+         .map((m) => `<button class="chip ${S.mood === m.code ? 'active' : ''}" data-action="pick-mood" data-id="${m.code}">${esc(m.ar)}</button>`)
+         .join('')}
+     </div>
+     <div class="sheet-actions"><button class="btn" data-act="cancel">${esc(t('cancel'))}</button>
+       <button class="btn primary" data-action="pick-genre" data-id="all">${esc(t('genre_all'))}</button></div>`,
+    { onMount(sheet) { sheet.querySelector('[data-act="cancel"]').addEventListener('click', closeOverlay); } }
+  );
+}
+
 function renderLibrary() {
   const el = $('#view-library');
   const list = visibleTracks();
@@ -612,6 +688,7 @@ function renderLibrary() {
     </div>
     <div class="search-wrap">${icon('search')}<input id="searchInput" class="search-input" type="search" placeholder="${esc(t('search_placeholder'))}" value="${esc(S.search)}" /></div>
     ${S.folders.length ? `<div class="chips">${chipsHTML}</div>` : ''}
+    ${genreChipsHTML()}
     <div class="chips" style="padding-top:2px">
       ${['all', 'favorites', 'recent', 'added', 'most', 'never']
         .map((id) => `<button class="chip ${S.smart === id ? 'active' : ''}" data-action="smart-filter" data-id="${id}">${esc(t('smart_' + id))}</button>`)
@@ -630,7 +707,7 @@ function renderLibrary() {
       </div>
     </div>` : ''}
     ${continueRowHTML()}
-    <div class="toolbar"><span class="section-title" style="margin:6px 2px 0">${esc(t('tab_playlists'))}</span><button class="btn sm soft" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button></div>
+    <div class="toolbar"><button class="section-title section-link" data-action="tab" data-tab="playlists" style="margin:6px 2px 0">${esc(t('tab_playlists'))}${icon('chevronStart')}</button><button class="btn sm soft" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button></div>
     ${S.playlists.length ? `<div class="pl-strip">${S.playlists.map((p, i) => { const [c1, c2] = PL_COLORS[i % PL_COLORS.length]; return `<div class="pl-card" data-action="open-playlist" data-id="${p.id}" style="--c1:${c1};--c2:${c2}"><div class="pl-cover" style="height:58px">${icon('list')}</div><div class="pl-name">${esc(p.name)}</div><div class="pl-sub">${esc(t('playlist_count', (p.trackIds || []).length))}</div></div>`; }).join('')}</div>` : ''}
     <div class="toolbar">
       <span class="toolbar-label">${esc(t('count_tracks', list.length))}</span>
@@ -680,6 +757,7 @@ const PL_COLORS = [
 
 function renderPlaylists() {
   const el = $('#view-playlists');
+  const avail = meta.availableTemplates(S.tracks);
   const cards = S.playlists
     .map((p, i) => {
       const [c1, c2] = PL_COLORS[i % PL_COLORS.length];
@@ -697,8 +775,56 @@ function renderPlaylists() {
       <div><h1 class="page-title">${esc(t('playlists_title'))}</h1><p class="page-sub">${esc(t('playlists_sub'))}</p></div>
       <div class="page-actions"><button class="icon-btn accent" data-action="new-playlist" aria-label="${esc(t('new_playlist'))}">${icon('plus')}</button></div>
     </div>
-    ${S.playlists.length ? `<div class="pl-grid">${cards}</div>` : emptyHTML({ title: t('playlists_title'), body: t('playlist_empty_body'), actions: `<button class="btn primary" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button>` })}
+    ${
+      S.playlists.length
+        ? `<div class="pl-grid">${cards}</div>`
+        : avail.length
+          ? `<p class="page-sub" style="margin:0 2px 10px">${esc(t('playlist_empty_body'))}</p>`
+          : emptyHTML({ title: t('playlists_title'), body: t('playlist_empty_body'), actions: `<button class="btn primary" data-action="new-playlist">${icon('plus')}<span>${esc(t('new_playlist'))}</span></button>` })
+    }
+    ${templatesHTML()}
   `;
+}
+
+function templatesHTML() {
+  const avail = meta.availableTemplates(S.tracks);
+  if (!avail.length) return '';
+  return `<div class="toolbar" style="margin-top:16px"><span class="section-title" style="margin:6px 2px 0">${esc(t('tpl_title'))}</span></div>
+    <p class="page-sub" style="margin:0 2px 10px">${esc(t('tpl_sub'))}</p>
+    <div class="tpl-list">${avail
+      .map(({ tpl, count }) => {
+        const g = meta.genreById((tpl.rule.genres || [])[0]);
+        const color = g ? g.color : '#6366f1';
+        return `<div class="tpl-card" style="--g:${color}">
+          <span class="tpl-icon">${icon(g ? g.icon : 'list')}</span>
+          <span class="tpl-main"><span class="tpl-name">${esc(tpl.name)}</span>
+          <span class="tpl-sub">${esc(t('tpl_tracks', count))}${g ? ' · ' + esc(g.ar) : ''}</span></span>
+          <button class="btn sm soft" data-action="use-template" data-id="${tpl.id}">${esc(t('tpl_add'))}</button>
+        </div>`;
+      })
+      .join('')}</div>`;
+}
+
+function playlistTracks(pl) {
+  if (!pl) return [];
+  if (pl.rule) return meta.tracksForRule(pl.rule, S.tracks);
+  return (pl.trackIds || []).map((id) => S.tracks.find((tr) => tr.id === id)).filter(Boolean);
+}
+
+async function useTemplate(id) {
+  const tpl = meta.state.templates.find((x) => x.id === id);
+  if (!tpl) return;
+  const list = meta.tracksForRule(tpl.rule, S.tracks);
+  const min = (tpl.rule && tpl.rule.min_tracks) || 5;
+  if (list.length < min) {
+    toast(t('tpl_not_enough'), 'error');
+    return;
+  }
+  const pl = { id: db.newId('pl'), name: tpl.name, trackIds: list.map((tr) => tr.id), rule: tpl.rule, order: S.playlists.length, createdAt: Date.now() };
+  await db.playlists.save(pl);
+  S.playlists.push(pl);
+  toast(t('tpl_added'), 'ok');
+  setView('playlist', { playlistId: pl.id });
 }
 
 function renderPlaylistDetail() {
@@ -708,8 +834,7 @@ function renderPlaylistDetail() {
     setView('playlists');
     return;
   }
-  const ids = pl.trackIds || [];
-  const list = ids.map((id) => S.tracks.find((tr) => tr.id === id)).filter(Boolean);
+  const list = playlistTracks(pl);
   el.innerHTML = `
     <div class="page-head">
       <div style="display:flex;gap:8px;align-items:center">
@@ -1067,6 +1192,8 @@ function renderSettings() {
         <button class="btn sm ${S.settings.numerals ? 'soft' : ''}" data-action="toggle-numerals">${esc(S.settings.numerals ? t('toggle_on') : t('toggle_off'))}</button></div>
       <div class="row"><div class="row-main"><div class="row-title">${esc(t('reduce_motion'))}</div></div>
         <button class="btn sm ${S.settings.reduceMotion ? 'soft' : ''}" data-action="toggle-motion">${esc(S.settings.reduceMotion ? t('toggle_on') : t('toggle_off'))}</button></div>
+      <div class="row"><div class="row-main"><div class="row-title">${esc(t('hide_explicit'))}</div><div class="row-sub">${esc(t('hide_explicit_desc'))}</div></div>
+        <button class="btn sm ${S.settings.hideExplicit ? 'soft' : ''}" data-action="toggle-explicit">${esc(S.settings.hideExplicit ? t('toggle_on') : t('toggle_off'))}</button></div>
     </div>
 
     <div class="card" style="margin-top:14px">
@@ -1604,6 +1731,82 @@ function bindPlayerGestures() {
   );
 }
 
+/* ---------------- bulk download / save with progress ---------------- */
+
+function bulkRoot() {
+  let root = document.getElementById('bulkRoot');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'bulkRoot';
+    document.body.appendChild(root);
+  }
+  return root;
+}
+
+function renderBulkBar() {
+  const root = bulkRoot();
+  const b = S.bulk;
+  if (!b.active) {
+    root.innerHTML = '';
+    return;
+  }
+  const pct = b.total ? Math.round((b.done / b.total) * 100) : 0;
+  root.innerHTML = `<div class="bulk-bar">
+    <div class="bulk-info">
+      <div class="bulk-title">${esc(b.label)}</div>
+      <div class="bulk-sub">${esc(t('bulk_progress'))} ${b.done} ${esc(t('bulk_of'))} ${b.total}</div>
+      <div class="bulk-track"><span style="width:${pct}%"></span></div>
+    </div>
+    <button class="btn sm danger" data-action="bulk-stop">${esc(t('bulk_stop'))}</button>
+  </div>`;
+}
+
+function stopBulk() {
+  if (!S.bulk.active) return;
+  S.bulk.stop = true;
+  renderBulkBar();
+}
+
+async function bulkDownloadRemote(items, label) {
+  if (S.bulk.active || !items.length) return;
+  S.bulk = { active: true, done: 0, total: items.length, label, stop: false };
+  renderBulkBar();
+  for (const item of items) {
+    if (S.bulk.stop) break;
+    try {
+      const full = await catalogues.resolveItem(item);
+      if (full && full.url) addDownload(full.url);
+    } catch (e) {}
+    S.bulk.done++;
+    renderBulkBar();
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  const stopped = S.bulk.stop;
+  S.bulk.active = false;
+  renderBulkBar();
+  toast(stopped ? t('bulk_stopped') : t('bulk_finished'), stopped ? 'info' : 'ok');
+}
+
+async function bulkSaveLocal(tracks, label) {
+  if (S.bulk.active || !tracks.length) return;
+  S.bulk = { active: true, done: 0, total: tracks.length, label, stop: false };
+  renderBulkBar();
+  for (const track of tracks) {
+    if (S.bulk.stop) break;
+    try {
+      const rec = await db.blobs.get(track.id);
+      if (rec && rec.blob) saveApi.anchorDownload(rec.blob, track.fileName || track.name);
+    } catch (e) {}
+    S.bulk.done++;
+    renderBulkBar();
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  const stopped = S.bulk.stop;
+  S.bulk.active = false;
+  renderBulkBar();
+  toast(stopped ? t('bulk_stopped') : t('bulk_saved'), stopped ? 'info' : 'ok');
+}
+
 /* ---------------- libraries (auto-updating catalogues) ---------------- */
 
 function libItemById(id) {
@@ -1701,7 +1904,10 @@ function renderLibs() {
     }
     <div class="toolbar">
       <span class="section-title">${esc(lang === 'ar' ? cur.ar : cur.en)}</span>
-      <button class="btn sm" data-action="libs-refresh">${esc(t('libs_refresh'))}</button>
+      <div class="dl-actions">
+        ${items.length ? `<button class="btn sm primary" data-action="bulk-download-libs">${esc(t('bulk_download_all'))}</button>` : ''}
+        <button class="btn sm" data-action="libs-refresh">${esc(t('libs_refresh'))}</button>
+      </div>
     </div>
     ${S.libs.loading ? `<p class="row-sub" style="padding:0 4px 10px">${esc(t('libs_loading'))}</p>` : ''}
     ${S.libs.err ? `<p class="row-sub" style="padding:0 4px 10px;color:var(--danger)">${esc(S.libs.err)}</p>` : ''}
@@ -1795,6 +2001,12 @@ function editTags(track) {
      <label class="field"><span>${esc(t('tag_title'))}</span><input class="text-input" id="tgTitle" value="${esc(track.name)}" /></label>
      <label class="field"><span>${esc(t('tag_artist'))}</span><input class="text-input" id="tgArtist" value="${esc(track.artist || '')}" /></label>
      <label class="field"><span>${esc(t('tag_album'))}</span><input class="text-input" id="tgAlbum" value="${esc(track.album || '')}" /></label>
+     <label class="field"><span>${esc(t('genre_label'))}</span><select class="text-input" id="tgGenre">
+       <option value="">${esc(t('genre_none'))}</option>
+       ${meta.state.genres.map((g) => `<option value="${g.code}" ${track.genre === g.code ? 'selected' : ''}>${esc(g.ar)}</option>`).join('')}
+     </select></label>
+     <div class="row"><div class="row-main"><div class="row-title">${esc(t('explicit_label'))}</div><div class="row-sub">${esc(t('explicit_desc'))}</div></div>
+       <button class="btn sm ${track.explicit ? 'soft' : ''}" id="tgExplicit">${esc(track.explicit ? t('toggle_on') : t('toggle_off'))}</button></div>
      <div class="row" style="border:0;padding:6px 0">
        <div class="row-main"><div class="row-title">${esc(t('cover'))}</div></div>
        <div class="dl-actions">
@@ -1810,6 +2022,13 @@ function editTags(track) {
     {
       onMount(sheet) {
         let cover = track.cover || null;
+        let explicit = !!track.explicit;
+        const exBtn = sheet.querySelector('#tgExplicit');
+        exBtn.addEventListener('click', () => {
+          explicit = !explicit;
+          exBtn.classList.toggle('soft', explicit);
+          exBtn.textContent = explicit ? t('toggle_on') : t('toggle_off');
+        });
         sheet.querySelector('[data-act="cancel"]').addEventListener('click', closeOverlay);
         sheet.querySelector('#tgCover').addEventListener('click', () => {
           const inp = document.createElement('input');
@@ -1841,6 +2060,9 @@ function editTags(track) {
           track.artist = sheet.querySelector('#tgArtist').value.trim();
           track.album = sheet.querySelector('#tgAlbum').value.trim();
           track.cover = cover;
+          track.genre = sheet.querySelector('#tgGenre').value || null;
+          track.explicit = explicit;
+          meta.invalidate(track);
           await db.tracks.save(track);
           closeOverlay();
           toast(t('tags_saved'), 'ok');
@@ -2516,8 +2738,7 @@ function playFromList(list, trackId) {
 function playTrack(id, fromPlaylist = false) {
   if (fromPlaylist && S.openPlaylistId) {
     const pl = S.playlists.find((p) => p.id === S.openPlaylistId);
-    const list = (pl?.trackIds || []).map((tid) => S.tracks.find((tr) => tr.id === tid)).filter(Boolean);
-    playFromList(list, id);
+    playFromList(playlistTracks(pl), id);
     return;
   }
   const list = visibleTracks();
@@ -2526,7 +2747,7 @@ function playTrack(id, fromPlaylist = false) {
 
 function playPlaylist(id) {
   const pl = S.playlists.find((p) => p.id === id);
-  const list = (pl?.trackIds || []).map((tid) => S.tracks.find((tr) => tr.id === tid)).filter(Boolean);
+  const list = playlistTracks(pl);
   if (!list.length) {
     toast(t('playlist_empty'), 'error');
     return;
@@ -2611,6 +2832,7 @@ async function importOne(file, folderId) {
     await db.blobs.save(track.id, file);
     track.status = 'ready';
     if (!track.duration) track.duration = await probeDuration(file);
+    meta.classify(track);
     await db.tracks.save(track);
     return { ok: true, track };
   } catch (err) {
@@ -3035,6 +3257,27 @@ const ACTIONS = {
     S.folderFilter = el.dataset.id;
     renderLibrary();
   },
+  'open-genres': () => openGenresSheet(),
+  'pick-genre': (el) => {
+    S.genre = el.dataset.id || 'all';
+    closeOverlay();
+    renderLibrary();
+  },
+  'pick-mood': (el) => {
+    S.mood = el.dataset.id || 'all';
+    closeOverlay();
+    renderLibrary();
+  },
+  'filter-genre': (el) => {
+    S.genre = el.dataset.id || 'all';
+    renderLibrary();
+  },
+  'use-template': (el) => useTemplate(el.dataset.id),
+  'toggle-explicit': async () => {
+    S.settings.hideExplicit = !S.settings.hideExplicit;
+    await db.settings.set('hideExplicit', S.settings.hideExplicit);
+    renderCurrentView();
+  },
   'new-playlist': () => newPlaylist(),
   'open-playlist': (el) => setView('playlist', { playlistId: el.dataset.id }),
   'playlist-menu': (el) => openPlaylistMenu(el.dataset.id),
@@ -3146,11 +3389,27 @@ const ACTIONS = {
     loadLibs(true);
   },
   'libs-more': () => loadMoreLibs(),
+  'bulk-download-libs': () => {
+    const cur = catalogues.LIBRARIES.find((l) => l.id === S.libs.source);
+    bulkDownloadRemote(S.libs.items, getLang() === 'ar' ? cur.ar : cur.en);
+  },
+  'bulk-save-playlist': () => {
+    const pl = S.playlists.find((p) => p.id === S.openPlaylistId);
+    if (!pl) return;
+    const tracks = (pl.trackIds || []).map((id) => S.tracks.find((tr) => tr.id === id)).filter(Boolean);
+    bulkSaveLocal(tracks, pl.name);
+  },
+  'bulk-stop': () => stopBulk(),
   'libs-preview': (el) => libsPreview(el.dataset.id),
   'libs-download': (el) => libsDownload(el.dataset.id),
   'backup-import': () => importBackup(),
   'save-folder': () => saveFolderContents(),
-  'save-playlist': (el) => savePlaylist(el.dataset.id),
+  'save-playlist': (el) => {
+    const pl = S.playlists.find((p) => p.id === (el.dataset.id || S.openPlaylistId));
+    if (!pl) return;
+    const tracks = (pl.trackIds || []).map((id) => S.tracks.find((tr) => tr.id === id)).filter(Boolean);
+    bulkSaveLocal(tracks, pl.name);
+  },
   'add-download': () => {
     const input = document.getElementById('dlUrl');
     if (input) {

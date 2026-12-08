@@ -110,6 +110,11 @@ export class Player {
 
   emit() {
     this.onState(this.state());
+    const st = this.playing ? 'playing' : 'paused';
+    if (this._lastMediaState !== st) {
+      this._lastMediaState = st;
+      this.setMediaState(st);
+    }
   }
 
   tick() {
@@ -263,6 +268,13 @@ export class Player {
       // نتخطى الملف التالف بدل ما نقف
       setTimeout(() => this.next(true), 400);
     }
+  }
+
+  setMediaState(state) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = state;
+    } catch (e) {}
   }
 
   async play() {
@@ -419,6 +431,7 @@ export class Player {
 
   artworkFor(track) {
     if (!track) return [];
+    if (track.cover) return [{ src: track.cover, sizes: '512x512', type: 'image/png' }];
     if (this.artCache.has(track.id)) return this.artCache.get(track.id);
     const size = 512;
     const c = document.createElement('canvas');
@@ -480,8 +493,8 @@ export class Player {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.name,
-        artist: track.folderName || 'موجة',
-        album: track.folderName || 'موجة',
+        artist: track.artist || track.folderName || 'موجة',
+        album: track.album || track.folderName || 'موجة',
         artwork: this.artworkFor(track),
       });
       navigator.mediaSession.playbackState = this.playing ? 'playing' : 'paused';

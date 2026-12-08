@@ -1953,3 +1953,121 @@ video::cue { background: rgba(0,0,0,0.72); color: #fff; font-size: 90%; }
   display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
   border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: middle;
 }
+
+/* ---------- v8: bulk progress bar ---------- */
+.bulk-bar {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(var(--tabbar-h) + 12px + var(--safe-bottom));
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.bulk-info { flex: 1; min-width: 0; }
+.bulk-title { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bulk-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.bulk-track > span { display: block; height: 100%; background: var(--accent); transition: width 0.25s ease; }
+
+/* ---- التصنيفات والقوالب ---- */
+.genre-row { padding-top: 0; }
+.genre-chip { gap: 6px; }
+.genre-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--g, #6366f1); flex: 0 0 auto; }
+.genre-chip.active .genre-dot { background: #fff; }
+.genre-n { font-size: 12px; opacity: .65; }
+.genre-pill {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--g, #6366f1);
+  color: #fff;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-list { display: flex; flex-direction: column; gap: 10px; }
+.tpl-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.tpl-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--g, #6366f1);
+  color: #fff;
+  flex: 0 0 auto;
+}
+.tpl-icon svg { width: 21px; height: 21px; fill: currentColor; }
+.tpl-main { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.tpl-name { font-weight: 700; font-size: 15px; }
+.tpl-sub { color: var(--muted); font-size: 13px; }
+.toolbar { flex-wrap: nowrap; }
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.section-link svg { width: 16px; height: 16px; fill: currentColor; opacity: .55; }
+.genre-row { flex-wrap: nowrap; overflow-x: auto; }
+.genre-chip { flex: 0 0 auto; }
+.genre-all { gap: 6px; }
+.genre-all svg { width: 15px; height: 15px; fill: currentColor; }
+.genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.genre-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: right;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-height: 84px;
+}
+.genre-tile.active { border-color: var(--g); box-shadow: 0 0 0 2px var(--g) inset; }
+.genre-tile.empty { opacity: .55; }
+.genre-tile-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--g);
+  color: #fff;
+}
+.genre-tile-icon svg { width: 17px; height: 17px; fill: currentColor; }
+.genre-tile-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.genre-tile-n { font-size: 12px; color: var(--muted); }
+.genre-pill { display: inline-block; margin-inline-end: 6px; vertical-align: middle; }
+.genre-row { align-items: center; padding-top: 4px; }
+.genre-row .chip { flex: 0 0 auto; white-space: nowrap; }
+.genre-pill { max-width: none; white-space: nowrap; font-size: 11.5px; padding: 2px 8px; }
+.genre-active { gap: 6px; background: var(--g); border-color: var(--g); color: #fff; }
+.genre-active .genre-dot { background: #fff; }
+.genre-active svg { width: 14px; height: 14px; fill: currentColor; opacity: .9; }
+.genre-row { padding: 6px 2px 10px; }

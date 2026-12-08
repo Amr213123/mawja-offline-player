@@ -1,0 +1,238 @@
+{
+ "version": 1,
+ "genres": [
+  {
+   "code": "tarab_classic",
+   "ar": "الطرب الكلاسيكي",
+   "en": "Classic Tarab",
+   "period": "1920-1980",
+   "color": "#7c3aed",
+   "icon": "star",
+   "short": "طرب كلاسيكي",
+   "moods": [
+    "tarab",
+    "romantic"
+   ]
+  },
+  {
+   "code": "golden_light",
+   "ar": "الزمن الجميل الخفيف",
+   "en": "Golden Light",
+   "period": "1950-1985",
+   "color": "#0ea5e9",
+   "icon": "sun",
+   "short": "زمن جميل",
+   "moods": [
+    "chill",
+    "heritage"
+   ]
+  },
+  {
+   "code": "shaabi_old",
+   "ar": "الشعبي القديم",
+   "en": "Old Shaabi",
+   "period": "1970-2000",
+   "color": "#f97316",
+   "icon": "wave",
+   "short": "شعبي قديم",
+   "moods": [
+    "dance",
+    "humor"
+   ]
+  },
+  {
+   "code": "shaabi_new",
+   "ar": "الشعبي الحديث",
+   "en": "New Shaabi",
+   "period": "2000-now",
+   "color": "#f59e0b",
+   "icon": "speaker",
+   "short": "شعبي حديث",
+   "moods": [
+    "dance",
+    "humor"
+   ]
+  },
+  {
+   "code": "pop_90s",
+   "ar": "البوب المصري الذهبي",
+   "en": "Egyptian Pop 90s",
+   "period": "1990-2009",
+   "color": "#db2777",
+   "icon": "disc",
+   "short": "بوب التسعينات",
+   "moods": [
+    "romantic",
+    "nostalgia"
+   ]
+  },
+  {
+   "code": "pop_now",
+   "ar": "البوب الحديث",
+   "en": "Pop Now",
+   "period": "2010-now",
+   "color": "#e11d48",
+   "icon": "spark",
+   "short": "بوب حديث",
+   "moods": [
+    "night"
+   ]
+  },
+  {
+   "code": "rock_indie",
+   "ar": "الروك والإندي",
+   "en": "Rock & Indie",
+   "period": "2003-now",
+   "color": "#334155",
+   "icon": "bolt",
+   "short": "روك وإندي",
+   "moods": [
+    "chill",
+    "night"
+   ]
+  },
+  {
+   "code": "mahragan_g1",
+   "ar": "المهرجانات — الجيل الأول",
+   "en": "Mahragan G1",
+   "period": "2007-2015",
+   "color": "#16a34a",
+   "icon": "speaker",
+   "short": "مهرجانات ١",
+   "moods": [
+    "dance",
+    "hype"
+   ]
+  },
+  {
+   "code": "mahragan_g2",
+   "ar": "المهرجانات — الجيل الثاني",
+   "en": "Mahragan G2",
+   "period": "2016-now",
+   "color": "#15803d",
+   "icon": "speaker",
+   "short": "مهرجانات ٢",
+   "moods": [
+    "dance",
+    "hype"
+   ]
+  },
+  {
+   "code": "rap_eg",
+   "ar": "الراب والتراب المصري",
+   "en": "Egyptian Rap",
+   "period": "2015-now",
+   "color": "#111827",
+   "icon": "mic",
+   "short": "راب",
+   "moods": [
+    "hype",
+    "night"
+   ]
+  },
+  {
+   "code": "ost",
+   "ar": "أغاني الأفلام والمسلسلات",
+   "en": "Soundtracks",
+   "period": "كل الفترات",
+   "color": "#0891b2",
+   "icon": "film",
+   "short": "أفلام ومسلسلات",
+   "moods": [
+    "sad",
+    "nostalgia"
+   ]
+  },
+  {
+   "code": "watany",
+   "ar": "الوطنية",
+   "en": "Patriotic",
+   "period": "كل الفترات",
+   "color": "#b91c1c",
+   "icon": "flag",
+   "short": "وطني",
+   "moods": [
+    "national"
+   ]
+  },
+  {
+   "code": "enshad",
+   "ar": "الإنشاد والمديح والتواشيح",
+   "en": "Enshad & Madih",
+   "period": "كل الفترات",
+   "color": "#4f46e5",
+   "icon": "moon",
+   "short": "إنشاد",
+   "moods": [
+    "spiritual",
+    "ramadan"
+   ]
+  }
+ ],
+ "moods": [
+  {
+   "code": "tarab",
+   "ar": "طرب"
+  },
+  {
+   "code": "romantic",
+   "ar": "رومانسي"
+  },
+  {
+   "code": "sad",
+   "ar": "حزن"
+  },
+  {
+   "code": "dance",
+   "ar": "رقص"
+  },
+  {
+   "code": "chill",
+   "ar": "هادئ"
+  },
+  {
+   "code": "spiritual",
+   "ar": "روحاني"
+  },
+  {
+   "code": "national",
+   "ar": "وطني"
+  },
+  {
+   "code": "ramadan",
+   "ar": "رمضان"
+  },
+  {
+   "code": "hype",
+   "ar": "عالي الطاقة"
+  },
+  {
+   "code": "night",
+   "ar": "ليلي"
+  },
+  {
+   "code": "morning",
+   "ar": "صباحي"
+  },
+  {
+   "code": "heritage",
+   "ar": "تراثي"
+  },
+  {
+   "code": "family",
+   "ar": "عائلي"
+  },
+  {
+   "code": "humor",
+   "ar": "ساخر"
+  },
+  {
+   "code": "nostalgia",
+   "ar": "حنين"
+  },
+  {
+   "code": "instrumental",
+   "ar": "موسيقى بدون كلام"
+  }
+ ]
+}

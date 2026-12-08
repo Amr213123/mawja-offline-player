@@ -1,0 +1,3233 @@
+{
+ "version": 1,
+ "note": "بيانات وصفية فقط — مفيش أي ملفات صوت. الملف ده بيوصّف الفنانين والتصنيفات، والصوت بييجي من ملفات المستخدم أو المكتبات الحرة.",
+ "artists": [
+  {
+   "id": "art_0001",
+   "name_ar": "أم كلثوم",
+   "name_search": "ام كلثوم",
+   "name_latin": "Umm Kulthum",
+   "aliases": [
+    "ام كلثوم",
+    "Om Kalsoum",
+    "Om Kalthoum",
+    "Umm Kulthoom",
+    "انت عمري"
+   ],
+   "aliases_search": [
+    "ام كلثوم",
+    "om kalsoum",
+    "om kalthoum",
+    "umm kulthoom",
+    "انت عمري"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1920-1975",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0002",
+   "name_ar": "عبد الحليم حافظ",
+   "name_search": "عبد الحليم حافظ",
+   "name_latin": "Abdel Halim Hafez",
+   "aliases": [
+    "عبدالحليم حافظ",
+    "عبد الحليم",
+    "Abd El Halim Hafez",
+    "Abdel Halim",
+    "3abdelhalim hafez",
+    "العندليب"
+   ],
+   "aliases_search": [
+    "عبدالحليم حافظ",
+    "عبد الحليم",
+    "abd el halim hafez",
+    "abdel halim",
+    "3abdelhalim hafez",
+    "العندليب"
+   ],
+   "genres": [
+    "tarab_classic",
+    "ost"
+   ],
+   "era": "1950-1977",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0003",
+   "name_ar": "محمد عبد الوهاب",
+   "name_search": "محمد عبد الوهاب",
+   "name_latin": "Mohamed Abdel Wahab",
+   "aliases": [
+    "محمد عبدالوهاب",
+    "Mohamed Abdul Wahab",
+    "Mohamed Abd El Wahab"
+   ],
+   "aliases_search": [
+    "محمد عبدالوهاب",
+    "mohamed abdul wahab",
+    "mohamed abd el wahab"
+   ],
+   "genres": [
+    "tarab_classic",
+    "ost"
+   ],
+   "era": "1925-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0004",
+   "name_ar": "فريد الأطرش",
+   "name_search": "فريد الاطرش",
+   "name_latin": "Farid al-Atrash",
+   "aliases": [
+    "فريد الاطرش",
+    "Farid El Atrache",
+    "Farid El Atrash"
+   ],
+   "aliases_search": [
+    "فريد الاطرش",
+    "farid el atrache",
+    "farid el atrash"
+   ],
+   "genres": [
+    "tarab_classic",
+    "ost"
+   ],
+   "era": "1940-1974",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0005",
+   "name_ar": "نجاة الصغيرة",
+   "name_search": "نجاه الصغيره",
+   "name_latin": "Nagat El Sagheera",
+   "aliases": [
+    "نجاة",
+    "Nagat",
+    "Nagat El Saghera"
+   ],
+   "aliases_search": [
+    "نجاه",
+    "nagat",
+    "nagat el saghera"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1955-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0006",
+   "name_ar": "كارم محمود",
+   "name_search": "كارم محمود",
+   "name_latin": "Karem Mahmoud",
+   "aliases": [
+    "كارم محمود"
+   ],
+   "aliases_search": [
+    "كارم محمود"
+   ],
+   "genres": [
+    "tarab_classic",
+    "watany"
+   ],
+   "era": "1945-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0007",
+   "name_ar": "وردة",
+   "name_search": "ورده",
+   "name_latin": "Warda",
+   "aliases": [
+    "وردة الجزائرية",
+    "Warda Al Jazairia",
+    "Warda El Jazairia"
+   ],
+   "aliases_search": [
+    "ورده الجزايريه",
+    "warda al jazairia",
+    "warda el jazairia"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1960-2012",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0008",
+   "name_ar": "شادية",
+   "name_search": "شاديه",
+   "name_latin": "Shadia",
+   "aliases": [
+    "شاديه",
+    "Shadya"
+   ],
+   "aliases_search": [
+    "شاديه",
+    "shadya"
+   ],
+   "genres": [
+    "tarab_classic",
+    "watany"
+   ],
+   "era": "1950-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0009",
+   "name_ar": "فايزة أحمد",
+   "name_search": "فايزه احمد",
+   "name_latin": "Fayza Ahmed",
+   "aliases": [
+    "فايزه احمد",
+    "Faiza Ahmed"
+   ],
+   "aliases_search": [
+    "فايزه احمد",
+    "faiza ahmed"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1950-1980",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0010",
+   "name_ar": "صباح",
+   "name_search": "صباح",
+   "name_latin": "Sabah",
+   "aliases": [
+    "صباح"
+   ],
+   "aliases_search": [
+    "صباح"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1940-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0011",
+   "name_ar": "محمد فوزي",
+   "name_search": "محمد فوزي",
+   "name_latin": "Mohamed Fawzi",
+   "aliases": [
+    "محمد فوزى",
+    "Mohamed Fawzy"
+   ],
+   "aliases_search": [
+    "محمد فوزي",
+    "mohamed fawzy"
+   ],
+   "genres": [
+    "golden_light",
+    "ost"
+   ],
+   "era": "1940-1970",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0012",
+   "name_ar": "عبد المطلب",
+   "name_search": "عبد المطلب",
+   "name_latin": "Abdel Muttaleb",
+   "aliases": [
+    "محمد عبد المطلب",
+    "Mohamed Abdel Muttaleb",
+    "عبدالمطلب"
+   ],
+   "aliases_search": [
+    "محمد عبد المطلب",
+    "mohamed abdel muttaleb",
+    "عبدالمطلب"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1940-1980",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0013",
+   "name_ar": "محمد قنديل",
+   "name_search": "محمد قنديل",
+   "name_latin": "Mohamed Kandil",
+   "aliases": [
+    "محمد قنديل"
+   ],
+   "aliases_search": [
+    "محمد قنديل"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1950-1980",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0014",
+   "name_ar": "محرم فؤاد",
+   "name_search": "محرم فواد",
+   "name_latin": "Moharam Fouad",
+   "aliases": [
+    "محرم فؤاد"
+   ],
+   "aliases_search": [
+    "محرم فواد"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1960-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0015",
+   "name_ar": "ليلى مراد",
+   "name_search": "ليلي مراد",
+   "name_latin": "Layla Mourad",
+   "aliases": [
+    "ليلى مراد",
+    "Laila Mourad"
+   ],
+   "aliases_search": [
+    "ليلي مراد",
+    "laila mourad"
+   ],
+   "genres": [
+    "golden_light",
+    "ost"
+   ],
+   "era": "1935-1960",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0016",
+   "name_ar": "أسمهان",
+   "name_search": "اسمهان",
+   "name_latin": "Asmahan",
+   "aliases": [
+    "اسمهان"
+   ],
+   "aliases_search": [
+    "اسمهان"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1935-1944",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0017",
+   "name_ar": "منيرة المهدية",
+   "name_search": "منيره المهديه",
+   "name_latin": "Mounira El Mahdeya",
+   "aliases": [
+    "منيره المهديه"
+   ],
+   "aliases_search": [
+    "منيره المهديه"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1910-1930",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0018",
+   "name_ar": "صالح عبد الحي",
+   "name_search": "صالح عبد الحي",
+   "name_latin": "Saleh Abdel Hay",
+   "aliases": [
+    "صالح عبدالحي"
+   ],
+   "aliases_search": [
+    "صالح عبدالحي"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1910-1950",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0019",
+   "name_ar": "هدى سلطان",
+   "name_search": "هدي سلطان",
+   "name_latin": "Hoda Sultan",
+   "aliases": [
+    "هدى سلطان"
+   ],
+   "aliases_search": [
+    "هدي سلطان"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1950-1980",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0020",
+   "name_ar": "شريفة فاضل",
+   "name_search": "شريفه فاضل",
+   "name_latin": "Sharifa Fadel",
+   "aliases": [
+    "شريفه فاضل"
+   ],
+   "aliases_search": [
+    "شريفه فاضل"
+   ],
+   "genres": [
+    "golden_light",
+    "watany"
+   ],
+   "era": "1960-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0021",
+   "name_ar": "ماهر العطار",
+   "name_search": "ماهر العطار",
+   "name_latin": "Maher El Attar",
+   "aliases": [
+    "ماهر العطار"
+   ],
+   "aliases_search": [
+    "ماهر العطار"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1970-2000",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0022",
+   "name_ar": "سيد درويش",
+   "name_search": "سيد درويش",
+   "name_latin": "Sayed Darwish",
+   "aliases": [
+    "سيد درويش",
+    "Sayed Darweesh"
+   ],
+   "aliases_search": [
+    "سيد درويش",
+    "sayed darweesh"
+   ],
+   "genres": [
+    "golden_light",
+    "heritage",
+    "watany"
+   ],
+   "era": "1910-1923",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0023",
+   "name_ar": "بوب عزام",
+   "name_search": "بوب عزام",
+   "name_latin": "Bob Azzam",
+   "aliases": [
+    "بوب عزام"
+   ],
+   "aliases_search": [
+    "بوب عزام"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1950-1970",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0024",
+   "name_ar": "سعاد حسني",
+   "name_search": "سعاد حسني",
+   "name_latin": "Soad Hosny",
+   "aliases": [
+    "سعاد حسنى",
+    "Souad Hosny"
+   ],
+   "aliases_search": [
+    "سعاد حسني",
+    "souad hosny"
+   ],
+   "genres": [
+    "golden_light",
+    "ost"
+   ],
+   "era": "1960-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0025",
+   "name_ar": "عزيزة جلال",
+   "name_search": "عزيزه جلال",
+   "name_latin": "Aziza Jalal",
+   "aliases": [
+    "عزيزه جلال"
+   ],
+   "aliases_search": [
+    "عزيزه جلال"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1975-1995",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0026",
+   "name_ar": "هاني شاكر",
+   "name_search": "هاني شاكر",
+   "name_latin": "Hany Shaker",
+   "aliases": [
+    "هانى شاكر"
+   ],
+   "aliases_search": [
+    "هاني شاكر"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1980-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0027",
+   "name_ar": "سميرة سعيد",
+   "name_search": "سميره سعيد",
+   "name_latin": "Samira Said",
+   "aliases": [
+    "سميره سعيد"
+   ],
+   "aliases_search": [
+    "سميره سعيد"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1980-now",
+   "country": "MA",
+   "track_count": 0
+  },
+  {
+   "id": "art_0028",
+   "name_ar": "ماجدة الرومي",
+   "name_search": "ماجده الرومي",
+   "name_latin": "Majida El Roumi",
+   "aliases": [
+    "ماجده الرومي"
+   ],
+   "aliases_search": [
+    "ماجده الرومي"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1975-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0029",
+   "name_ar": "فضل شاكر",
+   "name_search": "فضل شاكر",
+   "name_latin": "Fadel Shaker",
+   "aliases": [
+    "فضل شاكر"
+   ],
+   "aliases_search": [
+    "فضل شاكر"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0030",
+   "name_ar": "أحمد عدوية",
+   "name_search": "احمد عدويه",
+   "name_latin": "Ahmed Adaweya",
+   "aliases": [
+    "احمد عدويه",
+    "Ahmed Adawiya"
+   ],
+   "aliases_search": [
+    "احمد عدويه",
+    "ahmed adawiya"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1970-2000",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0031",
+   "name_ar": "حسن الأسمر",
+   "name_search": "حسن الاسمر",
+   "name_latin": "Hassan El Asmar",
+   "aliases": [
+    "حسن الاسمر"
+   ],
+   "aliases_search": [
+    "حسن الاسمر"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1980-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0032",
+   "name_ar": "شعبان عبد الرحيم",
+   "name_search": "شعبان عبد الرحيم",
+   "name_latin": "Shaaban Abdel Rahim",
+   "aliases": [
+    "شعبان عبدالرحيم",
+    "Shaaban Abdel Rehim"
+   ],
+   "aliases_search": [
+    "شعبان عبدالرحيم",
+    "shaaban abdel rehim"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0033",
+   "name_ar": "عبد الباسط حمودة",
+   "name_search": "عبد الباسط حموده",
+   "name_latin": "Abdel Baset Hamouda",
+   "aliases": [
+    "عبدالباسط حموده"
+   ],
+   "aliases_search": [
+    "عبدالباسط حموده"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1990-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0034",
+   "name_ar": "مجدي طلعت",
+   "name_search": "مجدي طلعت",
+   "name_latin": "Magdy Talaat",
+   "aliases": [
+    "مجدي طلعت"
+   ],
+   "aliases_search": [
+    "مجدي طلعت"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1980-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0035",
+   "name_ar": "طارق الشيخ",
+   "name_search": "طارق الشيخ",
+   "name_latin": "Tarek El Sheikh",
+   "aliases": [
+    "طارق الشيخ"
+   ],
+   "aliases_search": [
+    "طارق الشيخ"
+   ],
+   "genres": [
+    "shaabi_old",
+    "shaabi_new"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0036",
+   "name_ar": "حكيم",
+   "name_search": "حكيم",
+   "name_latin": "Hakim",
+   "aliases": [
+    "حكيم"
+   ],
+   "aliases_search": [
+    "حكيم"
+   ],
+   "genres": [
+    "shaabi_old",
+    "pop_90s"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0037",
+   "name_ar": "سعد الصغير",
+   "name_search": "سعد الصغير",
+   "name_latin": "Saad El Soghayar",
+   "aliases": [
+    "سعد الصغير",
+    "Saad El Soghayer"
+   ],
+   "aliases_search": [
+    "سعد الصغير",
+    "saad el soghayer"
+   ],
+   "genres": [
+    "shaabi_old",
+    "shaabi_new",
+    "ost"
+   ],
+   "era": "1995-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0038",
+   "name_ar": "محمود الليثي",
+   "name_search": "محمود الليثي",
+   "name_latin": "Mahmoud El Leithy",
+   "aliases": [
+    "محمود الليثي",
+    "Mahmoud El Leisy"
+   ],
+   "aliases_search": [
+    "محمود الليثي",
+    "mahmoud el leisy"
+   ],
+   "genres": [
+    "shaabi_old",
+    "shaabi_new"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0039",
+   "name_ar": "بوسي",
+   "name_search": "بوسي",
+   "name_latin": "Bosy",
+   "aliases": [
+    "بوسى"
+   ],
+   "aliases_search": [
+    "بوسي"
+   ],
+   "genres": [
+    "shaabi_old",
+    "shaabi_new"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0040",
+   "name_ar": "رضا البحراوي",
+   "name_search": "رضا البحراوي",
+   "name_latin": "Reda El Bahrawy",
+   "aliases": [
+    "رضا البحراوي"
+   ],
+   "aliases_search": [
+    "رضا البحراوي"
+   ],
+   "genres": [
+    "shaabi_old",
+    "shaabi_new"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0041",
+   "name_ar": "أحمد شيبة",
+   "name_search": "احمد شيبه",
+   "name_latin": "Ahmed Sheba",
+   "aliases": [
+    "احمد شيبه"
+   ],
+   "aliases_search": [
+    "احمد شيبه"
+   ],
+   "genres": [
+    "shaabi_new"
+   ],
+   "era": "2005-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0042",
+   "name_ar": "حمادة الليثي",
+   "name_search": "حماده الليثي",
+   "name_latin": "Hamada El Leithy",
+   "aliases": [
+    "حماده الليثي"
+   ],
+   "aliases_search": [
+    "حماده الليثي"
+   ],
+   "genres": [
+    "shaabi_new"
+   ],
+   "era": "2005-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0043",
+   "name_ar": "عمرو الجزار",
+   "name_search": "عمرو الجزار",
+   "name_latin": "Amr El Gazzar",
+   "aliases": [
+    "عمرو الجزار"
+   ],
+   "aliases_search": [
+    "عمرو الجزار"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1995-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0044",
+   "name_ar": "عمرو دياب",
+   "name_search": "عمرو دياب",
+   "name_latin": "Amr Diab",
+   "aliases": [
+    "عمرو دياب",
+    "3amr diab",
+    "Amr Abd El Basset Diab"
+   ],
+   "aliases_search": [
+    "عمرو دياب",
+    "3amr diab",
+    "amr abd el basset diab"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1983-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0045",
+   "name_ar": "محمد منير",
+   "name_search": "محمد منير",
+   "name_latin": "Mohamed Mounir",
+   "aliases": [
+    "محمد منير",
+    "Mounir"
+   ],
+   "aliases_search": [
+    "محمد منير",
+    "mounir"
+   ],
+   "genres": [
+    "pop_90s",
+    "watany"
+   ],
+   "era": "1975-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0046",
+   "name_ar": "محمد فؤاد",
+   "name_search": "محمد فواد",
+   "name_latin": "Mohamed Fouad",
+   "aliases": [
+    "محمد فؤاد"
+   ],
+   "aliases_search": [
+    "محمد فواد"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0047",
+   "name_ar": "حميد الشاعري",
+   "name_search": "حميد الشاعري",
+   "name_latin": "Hamid El Shaeri",
+   "aliases": [
+    "حميد الشاعري"
+   ],
+   "aliases_search": [
+    "حميد الشاعري"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1980-2000",
+   "country": "LY",
+   "track_count": 0
+  },
+  {
+   "id": "art_0048",
+   "name_ar": "شيرين",
+   "name_search": "شيرين",
+   "name_latin": "Sherine",
+   "aliases": [
+    "شيرين عبد الوهاب",
+    "Sherine Abdel Wahab"
+   ],
+   "aliases_search": [
+    "شيرين عبد الوهاب",
+    "sherine abdel wahab"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0049",
+   "name_ar": "تامر حسني",
+   "name_search": "تامر حسني",
+   "name_latin": "Tamer Hosny",
+   "aliases": [
+    "تامر حسني"
+   ],
+   "aliases_search": [
+    "تامر حسني"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0050",
+   "name_ar": "محمد حماقي",
+   "name_search": "محمد حماقي",
+   "name_latin": "Mohamed Hamaki",
+   "aliases": [
+    "محمد حماقي",
+    "7amaki",
+    "Hamaki"
+   ],
+   "aliases_search": [
+    "محمد حماقي",
+    "7amaki",
+    "hamaki"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "2003-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0051",
+   "name_ar": "أنغام",
+   "name_search": "انغام",
+   "name_latin": "Angham",
+   "aliases": [
+    "انغام"
+   ],
+   "aliases_search": [
+    "انغام"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0052",
+   "name_ar": "مصطفى قمر",
+   "name_search": "مصطفي قمر",
+   "name_latin": "Mostafa Amar",
+   "aliases": [
+    "مصطفي قمر",
+    "Mostafa Qamar"
+   ],
+   "aliases_search": [
+    "مصطفي قمر",
+    "mostafa qamar"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0053",
+   "name_ar": "إيهاب توفيق",
+   "name_search": "ايهاب توفيق",
+   "name_latin": "Ehab Tawfik",
+   "aliases": [
+    "ايهاب توفيق"
+   ],
+   "aliases_search": [
+    "ايهاب توفيق"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0054",
+   "name_ar": "هشام عباس",
+   "name_search": "هشام عباس",
+   "name_latin": "Hisham Abbas",
+   "aliases": [
+    "هشام عباس"
+   ],
+   "aliases_search": [
+    "هشام عباس"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0055",
+   "name_ar": "علاء عبد الخالق",
+   "name_search": "علاء عبد الخالق",
+   "name_latin": "Alaa Abdel Khalek",
+   "aliases": [
+    "علاء عبدالخالق"
+   ],
+   "aliases_search": [
+    "علاء عبدالخالق"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1985-2005",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0056",
+   "name_ar": "سيمون",
+   "name_search": "سيمون",
+   "name_latin": "Simone",
+   "aliases": [
+    "سيمون"
+   ],
+   "aliases_search": [
+    "سيمون"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2005",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0057",
+   "name_ar": "أنوشكا",
+   "name_search": "انوشكا",
+   "name_latin": "Anoushka",
+   "aliases": [
+    "انوشكا"
+   ],
+   "aliases_search": [
+    "انوشكا"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1985-2000",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0058",
+   "name_ar": "إيمان البحر درويش",
+   "name_search": "ايمان البحر درويش",
+   "name_latin": "Eman El Bahr Darwish",
+   "aliases": [
+    "ايمان البحر درويش"
+   ],
+   "aliases_search": [
+    "ايمان البحر درويش"
+   ],
+   "genres": [
+    "pop_90s",
+    "heritage"
+   ],
+   "era": "1985-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0059",
+   "name_ar": "علي الحجار",
+   "name_search": "علي الحجار",
+   "name_latin": "Ali El Haggar",
+   "aliases": [
+    "علي الحجار"
+   ],
+   "aliases_search": [
+    "علي الحجار"
+   ],
+   "genres": [
+    "pop_90s",
+    "ost"
+   ],
+   "era": "1975-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0060",
+   "name_ar": "مدحت صالح",
+   "name_search": "مدحت صالح",
+   "name_latin": "Medhat Saleh",
+   "aliases": [
+    "مدحت صالح"
+   ],
+   "aliases_search": [
+    "مدحت صالح"
+   ],
+   "genres": [
+    "pop_90s",
+    "ost"
+   ],
+   "era": "1980-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0061",
+   "name_ar": "عامر منيب",
+   "name_search": "عامر منيب",
+   "name_latin": "Amer Mounib",
+   "aliases": [
+    "عامر منيب"
+   ],
+   "aliases_search": [
+    "عامر منيب"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2011",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0062",
+   "name_ar": "رامي صبري",
+   "name_search": "رامي صبري",
+   "name_latin": "Ramy Sabry",
+   "aliases": [
+    "رامي صبري"
+   ],
+   "aliases_search": [
+    "رامي صبري"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0063",
+   "name_ar": "شيرين وجدي",
+   "name_search": "شيرين وجدي",
+   "name_latin": "Sherine Wagdy",
+   "aliases": [
+    "شيرين وجدي"
+   ],
+   "aliases_search": [
+    "شيرين وجدي"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0064",
+   "name_ar": "نانسي عجرم",
+   "name_search": "نانسي عجرم",
+   "name_latin": "Nancy Ajram",
+   "aliases": [
+    "نانسي عجرم"
+   ],
+   "aliases_search": [
+    "نانسي عجرم"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1998-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0065",
+   "name_ar": "إليسا",
+   "name_search": "اليسا",
+   "name_latin": "Elissa",
+   "aliases": [
+    "اليسا"
+   ],
+   "aliases_search": [
+    "اليسا"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1998-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0066",
+   "name_ar": "كارمن سليمان",
+   "name_search": "كارمن سليمان",
+   "name_latin": "Carmen Soliman",
+   "aliases": [
+    "كارمن سليمان"
+   ],
+   "aliases_search": [
+    "كارمن سليمان"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2012-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0067",
+   "name_ar": "أحمد سعد",
+   "name_search": "احمد سعد",
+   "name_latin": "Ahmed Saad",
+   "aliases": [
+    "احمد سعد"
+   ],
+   "aliases_search": [
+    "احمد سعد"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0068",
+   "name_ar": "مصطفى حجاج",
+   "name_search": "مصطفي حجاج",
+   "name_latin": "Mostafa Hagag",
+   "aliases": [
+    "مصطفي حجاج"
+   ],
+   "aliases_search": [
+    "مصطفي حجاج"
+   ],
+   "genres": [
+    "pop_now",
+    "shaabi_new"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0069",
+   "name_ar": "حمزة نمرة",
+   "name_search": "حمزه نمره",
+   "name_latin": "Hamza Namira",
+   "aliases": [
+    "حمزه نمره"
+   ],
+   "aliases_search": [
+    "حمزه نمره"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2008-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0070",
+   "name_ar": "ليلى أحمد زاهر",
+   "name_search": "ليلي احمد زاهر",
+   "name_latin": "Laila Ahmed Zaher",
+   "aliases": [
+    "ليلي احمد زاهر"
+   ],
+   "aliases_search": [
+    "ليلي احمد زاهر"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0071",
+   "name_ar": "آدم",
+   "name_search": "ادم",
+   "name_latin": "Adam",
+   "aliases": [
+    "ادم"
+   ],
+   "aliases_search": [
+    "ادم"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2005-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0072",
+   "name_ar": "تامر عاشور",
+   "name_search": "تامر عاشور",
+   "name_latin": "Tamer Ashour",
+   "aliases": [
+    "تامر عاشور"
+   ],
+   "aliases_search": [
+    "تامر عاشور"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2005-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0073",
+   "name_ar": "أبو",
+   "name_search": "ابو",
+   "name_latin": "Abu",
+   "aliases": [
+    "ابو",
+    "3 دقات"
+   ],
+   "aliases_search": [
+    "ابو",
+    "3 دقات"
+   ],
+   "genres": [
+    "pop_now",
+    "rap_eg"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0074",
+   "name_ar": "محمد الشرنوبي",
+   "name_search": "محمد الشرنوبي",
+   "name_latin": "Mohamed El Sharnouby",
+   "aliases": [
+    "محمد الشرنوبي"
+   ],
+   "aliases_search": [
+    "محمد الشرنوبي"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0075",
+   "name_ar": "نيسم",
+   "name_search": "نيسم",
+   "name_latin": null,
+   "aliases": [
+    "نيسم"
+   ],
+   "aliases_search": [
+    "نيسم"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2020-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0076",
+   "name_ar": "دينا الوديدي",
+   "name_search": "دينا الوديدي",
+   "name_latin": "Dina El Wedidi",
+   "aliases": [
+    "دينا الوديدي"
+   ],
+   "aliases_search": [
+    "دينا الوديدي"
+   ],
+   "genres": [
+    "rock_indie",
+    "pop_now"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0077",
+   "name_ar": "كايروكي",
+   "name_search": "كايروكي",
+   "name_latin": "Cairokee",
+   "aliases": [
+    "كايروكي",
+    "Cairoki"
+   ],
+   "aliases_search": [
+    "كايروكي",
+    "cairoki"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2003-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0078",
+   "name_ar": "مسار إجباري",
+   "name_search": "مسار اجباري",
+   "name_latin": "Massar Egbari",
+   "aliases": [
+    "مسار اجباري"
+   ],
+   "aliases_search": [
+    "مسار اجباري"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2005-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0079",
+   "name_ar": "وسط البلد",
+   "name_search": "وسط البلد",
+   "name_latin": "Wust El Balad",
+   "aliases": [
+    "وسط البلد"
+   ],
+   "aliases_search": [
+    "وسط البلد"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2003-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0080",
+   "name_ar": "شارموفرز",
+   "name_search": "شارموفرز",
+   "name_latin": "Sharmoofers",
+   "aliases": [
+    "شارموفرز"
+   ],
+   "aliases_search": [
+    "شارموفرز"
+   ],
+   "genres": [
+    "rock_indie",
+    "pop_now"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0081",
+   "name_ar": "سكرابز",
+   "name_search": "سكرابز",
+   "name_latin": null,
+   "aliases": [
+    "سكرابز"
+   ],
+   "aliases_search": [
+    "سكرابز"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2012-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0082",
+   "name_ar": "يوسرا الهواري",
+   "name_search": "يوسرا الهواري",
+   "name_latin": "Yousra El Hawary",
+   "aliases": [
+    "يوسرا الهواري"
+   ],
+   "aliases_search": [
+    "يوسرا الهواري"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0083",
+   "name_ar": "مريم صالح",
+   "name_search": "مريم صالح",
+   "name_latin": "Mariam Saleh",
+   "aliases": [
+    "مريم صالح"
+   ],
+   "aliases_search": [
+    "مريم صالح"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0084",
+   "name_ar": "ديستوبيا",
+   "name_search": "ديستوبيا",
+   "name_latin": "Dystopia",
+   "aliases": [
+    "ديستوبيا"
+   ],
+   "aliases_search": [
+    "ديستوبيا"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2012-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0085",
+   "name_ar": "ماسار",
+   "name_search": "ماسار",
+   "name_latin": "Masar",
+   "aliases": [
+    "ماسار"
+   ],
+   "aliases_search": [
+    "ماسار"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0086",
+   "name_ar": "بلاك تيما",
+   "name_search": "بلاك تيما",
+   "name_latin": "Black Theama",
+   "aliases": [
+    "بلاك تيما"
+   ],
+   "aliases_search": [
+    "بلاك تيما"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2008-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0087",
+   "name_ar": "كايرو ستيبس",
+   "name_search": "كايرو ستيبس",
+   "name_latin": "Cairo Steps",
+   "aliases": [
+    "كايرو ستيبس"
+   ],
+   "aliases_search": [
+    "كايرو ستيبس"
+   ],
+   "genres": [
+    "rock_indie"
+   ],
+   "era": "2013-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0088",
+   "name_ar": "عايدة الأيوبي",
+   "name_search": "عايده الايوبي",
+   "name_latin": "Aida El Ayoubi",
+   "aliases": [
+    "عايده الايوبي"
+   ],
+   "aliases_search": [
+    "عايده الايوبي"
+   ],
+   "genres": [
+    "rock_indie",
+    "ost"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0089",
+   "name_ar": "أوكا وأورتيجا",
+   "name_search": "اوكا واورتيجا",
+   "name_latin": "Oka & Ortega",
+   "aliases": [
+    "اوكا واورتيجا",
+    "اوكا",
+    "اورتيجا",
+    "Oka Ortega"
+   ],
+   "aliases_search": [
+    "اوكا واورتيجا",
+    "اوكا",
+    "اورتيجا",
+    "oka ortega"
+   ],
+   "genres": [
+    "mahragan_g1",
+    "ost"
+   ],
+   "era": "2007-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0090",
+   "name_ar": "السادات العالمي",
+   "name_search": "السادات العالمي",
+   "name_latin": "El Sadat El Alamy",
+   "aliases": [
+    "السادات العالمي"
+   ],
+   "aliases_search": [
+    "السادات العالمي"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2008-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0091",
+   "name_ar": "فيفتي",
+   "name_search": "فيفتي",
+   "name_latin": "Fifty",
+   "aliases": [
+    "علاء فيفتي",
+    "Alaa Fifty"
+   ],
+   "aliases_search": [
+    "علاء فيفتي",
+    "alaa fifty"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2008-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0092",
+   "name_ar": "فيلو",
+   "name_search": "فيلو",
+   "name_latin": "Felo",
+   "aliases": [
+    "فيلو"
+   ],
+   "aliases_search": [
+    "فيلو"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2008-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0093",
+   "name_ar": "أمر الملك",
+   "name_search": "امر الملك",
+   "name_latin": null,
+   "aliases": [
+    "امر الملك"
+   ],
+   "aliases_search": [
+    "امر الملك"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2009-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0094",
+   "name_ar": "شحتة كاريكا",
+   "name_search": "شحته كاريكا",
+   "name_latin": "Shahata Karika",
+   "aliases": [
+    "شحته كاريكا"
+   ],
+   "aliases_search": [
+    "شحته كاريكا"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2008-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0095",
+   "name_ar": "إسلام فانتا",
+   "name_search": "اسلام فانتا",
+   "name_latin": "Islam Fanta",
+   "aliases": [
+    "اسلام فانتا"
+   ],
+   "aliases_search": [
+    "اسلام فانتا"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2009-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0096",
+   "name_ar": "دي جي فيجو الدخلاوي",
+   "name_search": "دي جي فيجو الدخلاوي",
+   "name_latin": "DJ Figo El Dakhlawy",
+   "aliases": [
+    "فيجو الدخلاوي",
+    "Figo El Dakhlawy"
+   ],
+   "aliases_search": [
+    "فيجو الدخلاوي",
+    "figo el dakhlawy"
+   ],
+   "genres": [
+    "mahragan_g1",
+    "mahragan_g2"
+   ],
+   "era": "2009-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0097",
+   "name_ar": "ويزو",
+   "name_search": "ويزو",
+   "name_latin": "Weza",
+   "aliases": [
+    "ويزو"
+   ],
+   "aliases_search": [
+    "ويزو"
+   ],
+   "genres": [
+    "mahragan_g1",
+    "mahragan_g2"
+   ],
+   "era": "2009-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0098",
+   "name_ar": "حوده بندق",
+   "name_search": "حوده بندق",
+   "name_latin": "Houda Bondok",
+   "aliases": [
+    "حوده بندق"
+   ],
+   "aliases_search": [
+    "حوده بندق"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0099",
+   "name_ar": "مودي أمين",
+   "name_search": "مودي امين",
+   "name_latin": "Mody Amin",
+   "aliases": [
+    "مودي امين"
+   ],
+   "aliases_search": [
+    "مودي امين"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0100",
+   "name_ar": "عنبة",
+   "name_search": "عنبه",
+   "name_latin": "Enaba",
+   "aliases": [
+    "عنبه"
+   ],
+   "aliases_search": [
+    "عنبه"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0101",
+   "name_ar": "كزبرة",
+   "name_search": "كزبره",
+   "name_latin": "Kozbara",
+   "aliases": [
+    "كزبره"
+   ],
+   "aliases_search": [
+    "كزبره"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0102",
+   "name_ar": "نور التوت",
+   "name_search": "نور التوت",
+   "name_latin": "Nour El Tout",
+   "aliases": [
+    "نور التوت"
+   ],
+   "aliases_search": [
+    "نور التوت"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2011-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0103",
+   "name_ar": "دي جي طوطو",
+   "name_search": "دي جي طوطو",
+   "name_latin": "DJ Toto",
+   "aliases": [
+    "دي جي طوطو",
+    "طوطو"
+   ],
+   "aliases_search": [
+    "دي جي طوطو",
+    "طوطو"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0104",
+   "name_ar": "المصري",
+   "name_search": "المصري",
+   "name_latin": "El Masry",
+   "aliases": [
+    "المصري"
+   ],
+   "aliases_search": [
+    "المصري"
+   ],
+   "genres": [
+    "mahragan_g1"
+   ],
+   "era": "2010-2016",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0105",
+   "name_ar": "حسن شاكوش",
+   "name_search": "حسن شاكوش",
+   "name_latin": "Hassan Shakosh",
+   "aliases": [
+    "شاكوش",
+    "Shakosh",
+    "Shakoush",
+    "7asan shakosh"
+   ],
+   "aliases_search": [
+    "شاكوش",
+    "shakosh",
+    "shakoush",
+    "7asan shakosh"
+   ],
+   "genres": [
+    "mahragan_g2",
+    "shaabi_new"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0106",
+   "name_ar": "عمر كمال",
+   "name_search": "عمر كمال",
+   "name_latin": "Omar Kamal",
+   "aliases": [
+    "عمر كمال",
+    "3omar kamal"
+   ],
+   "aliases_search": [
+    "عمر كمال",
+    "3omar kamal"
+   ],
+   "genres": [
+    "mahragan_g2",
+    "shaabi_new"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0107",
+   "name_ar": "حمو بيكا",
+   "name_search": "حمو بيكا",
+   "name_latin": "Hamo Bika",
+   "aliases": [
+    "حمو بيكا"
+   ],
+   "aliases_search": [
+    "حمو بيكا"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0108",
+   "name_ar": "مجدي شطة",
+   "name_search": "مجدي شطه",
+   "name_latin": "Magdy Shatta",
+   "aliases": [
+    "مجدي شطه"
+   ],
+   "aliases_search": [
+    "مجدي شطه"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2016-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0109",
+   "name_ar": "مسلم",
+   "name_search": "مسلم",
+   "name_latin": "Muslim",
+   "aliases": [
+    "مسلم"
+   ],
+   "aliases_search": [
+    "مسلم"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2016-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0110",
+   "name_ar": "عصام صاصا",
+   "name_search": "عصام صاصا",
+   "name_latin": "Essam Sasa",
+   "aliases": [
+    "عصام صاصا"
+   ],
+   "aliases_search": [
+    "عصام صاصا"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0111",
+   "name_ar": "أحمد موزة",
+   "name_search": "احمد موزه",
+   "name_latin": "Ahmed Moza",
+   "aliases": [
+    "احمد موزه"
+   ],
+   "aliases_search": [
+    "احمد موزه"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0112",
+   "name_ar": "حوده ناصر",
+   "name_search": "حوده ناصر",
+   "name_latin": "Houda Nasser",
+   "aliases": [
+    "حوده ناصر"
+   ],
+   "aliases_search": [
+    "حوده ناصر"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0113",
+   "name_ar": "تيتو",
+   "name_search": "تيتو",
+   "name_latin": "Tito",
+   "aliases": [
+    "تيتو"
+   ],
+   "aliases_search": [
+    "تيتو"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0114",
+   "name_ar": "دي جي سامح",
+   "name_search": "دي جي سامح",
+   "name_latin": "DJ Sameh",
+   "aliases": [
+    "دي جي سامح"
+   ],
+   "aliases_search": [
+    "دي جي سامح"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2016-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0115",
+   "name_ar": "علي قدورة",
+   "name_search": "علي قدوره",
+   "name_latin": "Ali Qadoura",
+   "aliases": [
+    "علي قدوره"
+   ],
+   "aliases_search": [
+    "علي قدوره"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0116",
+   "name_ar": "حسن البرنس",
+   "name_search": "حسن البرنس",
+   "name_latin": "Hassan El Prince",
+   "aliases": [
+    "حسن البرنس"
+   ],
+   "aliases_search": [
+    "حسن البرنس"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0117",
+   "name_ar": "ميسي العمدة",
+   "name_search": "ميسي العمده",
+   "name_latin": "Messi El Omda",
+   "aliases": [
+    "ميسي العمده"
+   ],
+   "aliases_search": [
+    "ميسي العمده"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0118",
+   "name_ar": "حمو الطيخا",
+   "name_search": "حمو الطيخا",
+   "name_latin": "Hamo El Tikha",
+   "aliases": [
+    "حمو الطيخا"
+   ],
+   "aliases_search": [
+    "حمو الطيخا"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0119",
+   "name_ar": "ثلاثي القنال",
+   "name_search": "ثلاثي القنال",
+   "name_latin": "Canal Trio",
+   "aliases": [
+    "ثلاثي القنال"
+   ],
+   "aliases_search": [
+    "ثلاثي القنال"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0120",
+   "name_ar": "ديجي أحمد زعيم",
+   "name_search": "ديجي احمد زعيم",
+   "name_latin": "DJ Ahmed Zaeem",
+   "aliases": [
+    "احمد زعيم"
+   ],
+   "aliases_search": [
+    "احمد زعيم"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0121",
+   "name_ar": "المدفعجية",
+   "name_search": "المدفعجيه",
+   "name_latin": "El Madfaagya",
+   "aliases": [
+    "المدفعجيه"
+   ],
+   "aliases_search": [
+    "المدفعجيه"
+   ],
+   "genres": [
+    "mahragan_g2"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0122",
+   "name_ar": "ويجز",
+   "name_search": "ويجز",
+   "name_latin": "Wegz",
+   "aliases": [
+    "ويجز",
+    "Wegz"
+   ],
+   "aliases_search": [
+    "ويجز",
+    "wegz"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0123",
+   "name_ar": "مروان بابلو",
+   "name_search": "مروان بابلو",
+   "name_latin": "Marwan Pablo",
+   "aliases": [
+    "مروان بابلو"
+   ],
+   "aliases_search": [
+    "مروان بابلو"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0124",
+   "name_ar": "مروان موسى",
+   "name_search": "مروان موسي",
+   "name_latin": "Marwan Moussa",
+   "aliases": [
+    "مروان موسي"
+   ],
+   "aliases_search": [
+    "مروان موسي"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0125",
+   "name_ar": "أبيوسف",
+   "name_search": "ابيوسف",
+   "name_latin": "Abyusif",
+   "aliases": [
+    "ابيوسف",
+    "Abo Youssef"
+   ],
+   "aliases_search": [
+    "ابيوسف",
+    "abo youssef"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2015-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0126",
+   "name_ar": "أبو الأنوار",
+   "name_search": "ابو الانوار",
+   "name_latin": "Abo El Anwar",
+   "aliases": [
+    "ابو الانوار"
+   ],
+   "aliases_search": [
+    "ابو الانوار"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0127",
+   "name_ar": "أفروتو",
+   "name_search": "افروتو",
+   "name_latin": "Afroto",
+   "aliases": [
+    "افروتو"
+   ],
+   "aliases_search": [
+    "افروتو"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0128",
+   "name_ar": "ليجي سي",
+   "name_search": "ليجي سي",
+   "name_latin": "Lege-Cy",
+   "aliases": [
+    "ليجي سي"
+   ],
+   "aliases_search": [
+    "ليجي سي"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2017-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0129",
+   "name_ar": "شاهين",
+   "name_search": "شاهين",
+   "name_latin": "Shahin",
+   "aliases": [
+    "شاهين"
+   ],
+   "aliases_search": [
+    "شاهين"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0130",
+   "name_ar": "باتيستوتا",
+   "name_search": "باتيستوتا",
+   "name_latin": "Batistuta",
+   "aliases": [
+    "باتيستوتا"
+   ],
+   "aliases_search": [
+    "باتيستوتا"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2020-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0131",
+   "name_ar": "مولوتوف",
+   "name_search": "مولوتوف",
+   "name_latin": "Molotof",
+   "aliases": [
+    "مولوتوف"
+   ],
+   "aliases_search": [
+    "مولوتوف"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0132",
+   "name_ar": "أحمد سانتا",
+   "name_search": "احمد سانتا",
+   "name_latin": "Ahmed Santa",
+   "aliases": [
+    "احمد سانتا"
+   ],
+   "aliases_search": [
+    "احمد سانتا"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0133",
+   "name_ar": "دكتور",
+   "name_search": "دكتور",
+   "name_latin": "Doktor",
+   "aliases": [
+    "دكتور"
+   ],
+   "aliases_search": [
+    "دكتور"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0134",
+   "name_ar": "زياد ظاظا",
+   "name_search": "زياد ظاظا",
+   "name_latin": "Ziad Zaza",
+   "aliases": [
+    "زياد ظاظا"
+   ],
+   "aliases_search": [
+    "زياد ظاظا"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0135",
+   "name_ar": "ماركو",
+   "name_search": "ماركو",
+   "name_latin": "Marco",
+   "aliases": [
+    "ماركو"
+   ],
+   "aliases_search": [
+    "ماركو"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0136",
+   "name_ar": "شهيناز",
+   "name_search": "شهيناز",
+   "name_latin": null,
+   "aliases": [
+    "شهيناز"
+   ],
+   "aliases_search": [
+    "شهيناز"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2020-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0137",
+   "name_ar": "فيل",
+   "name_search": "فيل",
+   "name_latin": null,
+   "aliases": [
+    "فيل"
+   ],
+   "aliases_search": [
+    "فيل"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0138",
+   "name_ar": "كاراميل",
+   "name_search": "كاراميل",
+   "name_latin": null,
+   "aliases": [
+    "كاراميل"
+   ],
+   "aliases_search": [
+    "كاراميل"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2020-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0140",
+   "name_ar": "ديزي",
+   "name_search": "ديزي",
+   "name_latin": "Dizzy",
+   "aliases": [
+    "ديزي"
+   ],
+   "aliases_search": [
+    "ديزي"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2020-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0141",
+   "name_ar": "الجوكر",
+   "name_search": "الجوكر",
+   "name_latin": "El Joker",
+   "aliases": [
+    "الجوكر"
+   ],
+   "aliases_search": [
+    "الجوكر"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2018-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0142",
+   "name_ar": "MTM",
+   "name_search": "mtm",
+   "name_latin": "MTM",
+   "aliases": [
+    "ام تي ام"
+   ],
+   "aliases_search": [
+    "ام تي ام"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2012-2018",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0143",
+   "name_ar": "أسفلت",
+   "name_search": "اسفلت",
+   "name_latin": "Asphalt",
+   "aliases": [
+    "اسفلت"
+   ],
+   "aliases_search": [
+    "اسفلت"
+   ],
+   "genres": [
+    "rap_eg"
+   ],
+   "era": "2019-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0144",
+   "name_ar": "الشيخ سيد النقشبندي",
+   "name_search": "الشيخ سيد النقشبندي",
+   "name_latin": "Sheikh Sayed El Naqshabandi",
+   "aliases": [
+    "النقشبندي",
+    "سيد النقشبندي",
+    "El Naqshabandi"
+   ],
+   "aliases_search": [
+    "النقشبندي",
+    "سيد النقشبندي",
+    "el naqshabandi"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1965-1976",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0145",
+   "name_ar": "ياسين التهامي",
+   "name_search": "ياسين التهامي",
+   "name_latin": "Yassin El Tohamy",
+   "aliases": [
+    "ياسين التهامي"
+   ],
+   "aliases_search": [
+    "ياسين التهامي"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1980-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0146",
+   "name_ar": "نصر الدين طوبار",
+   "name_search": "نصر الدين طوبار",
+   "name_latin": "Nasr El Din Tobar",
+   "aliases": [
+    "نصر الدين طوبار"
+   ],
+   "aliases_search": [
+    "نصر الدين طوبار"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1960-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0147",
+   "name_ar": "محمد عمران",
+   "name_search": "محمد عمران",
+   "name_latin": "Mohamed Omran",
+   "aliases": [
+    "محمد عمران"
+   ],
+   "aliases_search": [
+    "محمد عمران"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1970-2000",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0148",
+   "name_ar": "محمد الهلباوي",
+   "name_search": "محمد الهلباوي",
+   "name_latin": "Mohamed El Helbawy",
+   "aliases": [
+    "الهلباوي"
+   ],
+   "aliases_search": [
+    "الهلباوي"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1980-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0149",
+   "name_ar": "أحمد الطوخي",
+   "name_search": "احمد الطوخي",
+   "name_latin": "Ahmed El Tokhy",
+   "aliases": [
+    "احمد الطوخي"
+   ],
+   "aliases_search": [
+    "احمد الطوخي"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0150",
+   "name_ar": "مشاري العفاسي",
+   "name_search": "مشاري العفاسي",
+   "name_latin": "Mishary Alafasy",
+   "aliases": [
+    "مشاري العفاسي"
+   ],
+   "aliases_search": [
+    "مشاري العفاسي"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "2000-now",
+   "country": "KW",
+   "track_count": 0
+  },
+  {
+   "id": "art_0151",
+   "name_ar": "مصطفى عاطف",
+   "name_search": "مصطفي عاطف",
+   "name_latin": "Mostafa Atef",
+   "aliases": [
+    "مصطفي عاطف"
+   ],
+   "aliases_search": [
+    "مصطفي عاطف"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "2010-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0152",
+   "name_ar": "فرقة المولوية المصرية",
+   "name_search": "فرقه المولويه المصريه",
+   "name_latin": "Egyptian Mawlawiya Troupe",
+   "aliases": [
+    "المولويه المصريه"
+   ],
+   "aliases_search": [
+    "المولويه المصريه"
+   ],
+   "genres": [
+    "enshad"
+   ],
+   "era": "1990-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0152",
+   "name_ar": "محمد رشدي",
+   "name_search": "محمد رشدي",
+   "name_latin": "Mohamed Roshdy",
+   "aliases": [
+    "محمد رشدي"
+   ],
+   "aliases_search": [
+    "محمد رشدي"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1960-1990",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0153",
+   "name_ar": "ليلى نظمي",
+   "name_search": "ليلي نظمي",
+   "name_latin": "Layla Nazmy",
+   "aliases": [
+    "ليلي نظمي"
+   ],
+   "aliases_search": [
+    "ليلي نظمي"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1970-2000",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0154",
+   "name_ar": "سحر حمدي",
+   "name_search": "سحر حمدي",
+   "name_latin": "Sahar Hamdy",
+   "aliases": [
+    "سحر حمدي"
+   ],
+   "aliases_search": [
+    "سحر حمدي"
+   ],
+   "genres": [
+    "shaabi_old"
+   ],
+   "era": "1980-2005",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0155",
+   "name_ar": "خالد عجاج",
+   "name_search": "خالد عجاج",
+   "name_latin": "Khaled Aggag",
+   "aliases": [
+    "خالد عجاج"
+   ],
+   "aliases_search": [
+    "خالد عجاج"
+   ],
+   "genres": [
+    "shaabi_old",
+    "pop_90s"
+   ],
+   "era": "1990-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0156",
+   "name_ar": "سعاد مكاوي",
+   "name_search": "سعاد مكاوي",
+   "name_latin": "Soad Makkawi",
+   "aliases": [
+    "سعاد مكاوي"
+   ],
+   "aliases_search": [
+    "سعاد مكاوي"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1950-1980",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0157",
+   "name_ar": "نجاح سلام",
+   "name_search": "نجاح سلام",
+   "name_latin": "Nagah Salam",
+   "aliases": [
+    "نجاح سلام"
+   ],
+   "aliases_search": [
+    "نجاح سلام"
+   ],
+   "genres": [
+    "golden_light"
+   ],
+   "era": "1950-1980",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0158",
+   "name_ar": "نجاة علي",
+   "name_search": "نجاه علي",
+   "name_latin": "Nagat Ali",
+   "aliases": [
+    "نجاه علي"
+   ],
+   "aliases_search": [
+    "نجاه علي"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1930-1960",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0159",
+   "name_ar": "محمد ثروت",
+   "name_search": "محمد ثروت",
+   "name_latin": "Mohamed Tharwat",
+   "aliases": [
+    "محمد ثروت"
+   ],
+   "aliases_search": [
+    "محمد ثروت"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1980-2010",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0160",
+   "name_ar": "محمد نور",
+   "name_search": "محمد نور",
+   "name_latin": "Mohamed Nour",
+   "aliases": [
+    "محمد نور"
+   ],
+   "aliases_search": [
+    "محمد نور"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1995-2015",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0161",
+   "name_ar": "بهاء سلطان",
+   "name_search": "بهاء سلطان",
+   "name_latin": "Bahaa Sultan",
+   "aliases": [
+    "بهاء سلطان"
+   ],
+   "aliases_search": [
+    "بهاء سلطان"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1998-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0162",
+   "name_ar": "حمادة هلال",
+   "name_search": "حماده هلال",
+   "name_latin": "Hamada Helal",
+   "aliases": [
+    "حماده هلال"
+   ],
+   "aliases_search": [
+    "حماده هلال"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "2000-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0163",
+   "name_ar": "نادر حمدي",
+   "name_search": "نادر حمدي",
+   "name_latin": "Nader Hamdy",
+   "aliases": [
+    "نادر حمدي"
+   ],
+   "aliases_search": [
+    "نادر حمدي"
+   ],
+   "genres": [
+    "pop_90s"
+   ],
+   "era": "1998-2012",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0164",
+   "name_ar": "عمرو مصطفى",
+   "name_search": "عمرو مصطفي",
+   "name_latin": "Amr Mostafa",
+   "aliases": [
+    "عمرو مصطفي"
+   ],
+   "aliases_search": [
+    "عمرو مصطفي"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2005-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0165",
+   "name_ar": "محمود العسيلي",
+   "name_search": "محمود العسيلي",
+   "name_latin": "Mahmoud El Esseily",
+   "aliases": [
+    "محمود العسيلي"
+   ],
+   "aliases_search": [
+    "محمود العسيلي"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2008-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0166",
+   "name_ar": "روبي",
+   "name_search": "روبي",
+   "name_latin": "Ruby",
+   "aliases": [
+    "روبي"
+   ],
+   "aliases_search": [
+    "روبي"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2003-now",
+   "country": "EG",
+   "track_count": 0
+  },
+  {
+   "id": "art_0167",
+   "name_ar": "راغب علامة",
+   "name_search": "راغب علامه",
+   "name_latin": "Ragheb Alama",
+   "aliases": [
+    "راغب علامه"
+   ],
+   "aliases_search": [
+    "راغب علامه"
+   ],
+   "genres": [
+    "pop_90s",
+    "pop_now"
+   ],
+   "era": "1985-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0168",
+   "name_ar": "هيفاء وهبي",
+   "name_search": "هيفاء وهبي",
+   "name_latin": "Haifa Wehbe",
+   "aliases": [
+    "هيفاء وهبي"
+   ],
+   "aliases_search": [
+    "هيفاء وهبي"
+   ],
+   "genres": [
+    "pop_now"
+   ],
+   "era": "2002-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0169",
+   "name_ar": "فيروز",
+   "name_search": "فيروز",
+   "name_latin": "Fairuz",
+   "aliases": [
+    "فيروز"
+   ],
+   "aliases_search": [
+    "فيروز"
+   ],
+   "genres": [
+    "tarab_classic",
+    "golden_light"
+   ],
+   "era": "1955-now",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0170",
+   "name_ar": "وديع الصافي",
+   "name_search": "وديع الصافي",
+   "name_latin": "Wadih El Safi",
+   "aliases": [
+    "وديع الصافي"
+   ],
+   "aliases_search": [
+    "وديع الصافي"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1940-2010",
+   "country": "LB",
+   "track_count": 0
+  },
+  {
+   "id": "art_0171",
+   "name_ar": "صباح فخري",
+   "name_search": "صباح فخري",
+   "name_latin": "Sabah Fakhri",
+   "aliases": [
+    "صباح فخري"
+   ],
+   "aliases_search": [
+    "صباح فخري"
+   ],
+   "genres": [
+    "tarab_classic"
+   ],
+   "era": "1950-2021",
+   "country": "SY",
+   "track_count": 0
+  }
+ ]
+}

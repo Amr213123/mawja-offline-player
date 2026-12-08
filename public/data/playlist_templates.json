@@ -1,0 +1,321 @@
+{
+ "version": 1,
+ "note": "قوالب قوائم بقواعد: القائمة تظهر لما مكتبة المستخدم فيها 5 تراكات على الأقل مطابقة للقاعدة.",
+ "templates": [
+  {
+   "id": "tpl_tarab_core",
+   "name": "زمن الفن الجميل",
+   "rule": {
+    "genres": [
+     "tarab_classic"
+    ],
+    "moods": [
+     "tarab",
+     "chill"
+    ],
+    "min_tracks": 5,
+    "size": 50
+   }
+  },
+  {
+   "id": "tpl_omkalthoum",
+   "name": "أم كلثوم — الأساسيات",
+   "rule": {
+    "genres": [
+     "tarab_classic"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 25,
+    "artist": "أم كلثوم"
+   }
+  },
+  {
+   "id": "tpl_andalib",
+   "name": "العندليب",
+   "rule": {
+    "genres": [
+     "tarab_classic"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 30,
+    "artist": "عبد الحليم حافظ"
+   }
+  },
+  {
+   "id": "tpl_sabah_masr",
+   "name": "صبح على مصر",
+   "rule": {
+    "genres": [
+     "golden_light",
+     "pop_90s"
+    ],
+    "moods": [
+     "morning",
+     "chill"
+    ],
+    "min_tracks": 5,
+    "size": 40
+   }
+  },
+  {
+   "id": "tpl_mahragan_farah",
+   "name": "مهرجانات الفرح",
+   "rule": {
+    "genres": [
+     "mahragan_g1",
+     "mahragan_g2"
+    ],
+    "moods": [
+     "dance",
+     "hype"
+    ],
+    "min_tracks": 5,
+    "size": 60
+   }
+  },
+  {
+   "id": "tpl_zeffa",
+   "name": "زفة العروسة",
+   "rule": {
+    "genres": [
+     "shaabi_new",
+     "mahragan_g2"
+    ],
+    "moods": [
+     "dance"
+    ],
+    "min_tracks": 5,
+    "size": 25
+   }
+  },
+  {
+   "id": "tpl_microbus",
+   "name": "ميكروباص",
+   "rule": {
+    "genres": [
+     "shaabi_old",
+     "shaabi_new"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 45
+   }
+  },
+  {
+   "id": "tpl_tes3inat",
+   "name": "التسعينات",
+   "rule": {
+    "genres": [
+     "pop_90s"
+    ],
+    "moods": [
+     "nostalgia"
+    ],
+    "min_tracks": 5,
+    "size": 50
+   }
+  },
+  {
+   "id": "tpl_amrdiab",
+   "name": "عمرو دياب — الكل",
+   "rule": {
+    "genres": [
+     "pop_90s",
+     "pop_now"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 60,
+    "artist": "عمرو دياب"
+   }
+  },
+  {
+   "id": "tpl_rap",
+   "name": "راب مصري",
+   "rule": {
+    "genres": [
+     "rap_eg"
+    ],
+    "moods": [
+     "hype"
+    ],
+    "min_tracks": 5,
+    "size": 40
+   }
+  },
+  {
+   "id": "tpl_trap",
+   "name": "تراب وبيتات",
+   "rule": {
+    "genres": [
+     "rap_eg",
+     "mahragan_g2"
+    ],
+    "moods": [
+     "hype",
+     "night"
+    ],
+    "min_tracks": 5,
+    "size": 35
+   }
+  },
+  {
+   "id": "tpl_indie",
+   "name": "إندي القاهرة",
+   "rule": {
+    "genres": [
+     "rock_indie"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 35
+   }
+  },
+  {
+   "id": "tpl_hob",
+   "name": "حب وفراق",
+   "rule": {
+    "genres": [
+     "tarab_classic",
+     "pop_90s"
+    ],
+    "moods": [
+     "romantic",
+     "sad"
+    ],
+    "min_tracks": 5,
+    "size": 45
+   }
+  },
+  {
+   "id": "tpl_sawaa2a",
+   "name": "سواقة بالليل",
+   "rule": {
+    "genres": [
+     "pop_now",
+     "rap_eg"
+    ],
+    "moods": [
+     "night"
+    ],
+    "min_tracks": 5,
+    "size": 40
+   }
+  },
+  {
+   "id": "tpl_gym",
+   "name": "جيم وكارديو",
+   "rule": {
+    "genres": [
+     "mahragan_g2",
+     "rap_eg"
+    ],
+    "moods": [
+     "hype"
+    ],
+    "min_tracks": 5,
+    "size": 30
+   }
+  },
+  {
+   "id": "tpl_mozaakra",
+   "name": "مذاكرة بدون كلام",
+   "rule": {
+    "genres": [
+     "enshad"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 25
+   }
+  },
+  {
+   "id": "tpl_ramadan",
+   "name": "رمضان كريم",
+   "rule": {
+    "genres": [
+     "enshad",
+     "watany"
+    ],
+    "moods": [
+     "ramadan",
+     "spiritual"
+    ],
+    "min_tracks": 5,
+    "size": 30
+   }
+  },
+  {
+   "id": "tpl_eid",
+   "name": "العيد",
+   "rule": {
+    "genres": [
+     "shaabi_new",
+     "pop_now"
+    ],
+    "moods": [
+     "dance",
+     "family"
+    ],
+    "min_tracks": 5,
+    "size": 30
+   }
+  },
+  {
+   "id": "tpl_october",
+   "name": "ذكرى أكتوبر",
+   "rule": {
+    "genres": [
+     "watany"
+    ],
+    "moods": [
+     "national"
+    ],
+    "min_tracks": 5,
+    "size": 20
+   }
+  },
+  {
+   "id": "tpl_darwish",
+   "name": "سيد درويش والتراث",
+   "rule": {
+    "genres": [
+     "golden_light"
+    ],
+    "moods": [
+     "heritage"
+    ],
+    "min_tracks": 5,
+    "size": 20,
+    "artist": "سيد درويش"
+   }
+  },
+  {
+   "id": "tpl_aflam",
+   "name": "أغاني الأفلام",
+   "rule": {
+    "genres": [
+     "ost"
+    ],
+    "moods": [],
+    "min_tracks": 5,
+    "size": 40
+   }
+  },
+  {
+   "id": "tpl_most_played",
+   "name": "الأكثر تشغيلًا عندك",
+   "rule": {
+    "genres": [],
+    "moods": [
+     "personal"
+    ],
+    "min_tracks": 5,
+    "size": 50,
+    "dynamic": "most_played"
+   }
+  }
+ ]
+}
